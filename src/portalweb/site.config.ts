@@ -264,39 +264,55 @@ export const siteConfig = {
    * The captions describe the weekend rather than any one year, because
    * there are no photographs of a particular year to caption. When the
    * pictures arrive, caption them by what is actually in them.
+   *
+   * Adding one: put the file in public/recap/ under the name commented beside
+   * the frame it belongs to, swap that frame's `src` from null to the path,
+   * and write an `alt` describing what the photograph actually shows. The
+   * note is a caption and says which part of the weekend the frame is, which
+   * is not the same sentence somebody listening to the page needs.
+   *
+   * The export does not have to be careful. Next resizes and re-encodes each
+   * one to the width the frame is actually drawn at, so a straight camera or
+   * phone export is fine; anything from about 1200px on the long edge up has
+   * more than the layout can use. They are cropped to 3:2 and filled, so a
+   * subject jammed against an edge will lose part of itself.
+   *
+   * These are photographs of identifiable people at a student event, which is
+   * a consent question before it is a design one. Only frames somebody has
+   * cleared belong here.
    */
   recap: {
-    note: "The photographs are not here yet. Every frame is marked and waiting for one.",
+    note: "Every frame still without a photograph is marked and waiting for one.",
     frames: [
       {
         caption: "Doors open",
         note: "Badge pickup and breakfast, early on the Saturday.",
-        src: null as string | null,
+        src: null as string | null, // "/recap/doors-open.jpg"
       },
       {
         caption: "Finding a team",
         note: "The structured hour for everybody who arrived without one.",
-        src: null as string | null,
+        src: null as string | null, // "/recap/finding-a-team.jpg"
       },
       {
         caption: "The long middle",
         note: "Saturday afternoon, once the room has settled into building.",
-        src: null as string | null,
+        src: null as string | null, // "/recap/long-middle.jpg"
       },
       {
         caption: "Overnight",
         note: "The room stays open, and some of it keeps going.",
-        src: null as string | null,
+        src: null as string | null, // "/recap/overnight.jpg"
       },
       {
         caption: "Demos",
         note: "Sunday afternoon, after submissions close.",
-        src: null as string | null,
+        src: null as string | null, // "/recap/demos.jpg"
       },
       {
         caption: "Judging",
         note: "Judges walking the room, asking people what they built.",
-        src: null as string | null,
+        src: null as string | null, // "/recap/judging.jpg"
       },
     ],
   },

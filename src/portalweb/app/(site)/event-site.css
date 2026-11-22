@@ -1027,6 +1027,27 @@ html:has(.event-site) body {
 
 /* The index belongs to the sheet, so it sits on the frame rather than in the
    caption, and it stays put when a photograph lands behind it. */
+/* A dark corner under the index.
+   The number is gold on near-black for as long as a frame is empty, and the
+   first photograph with a bright top right corner behind it takes the number
+   away. The scrim is the picture's own vignette rather than a chip of UI, and
+   against the blank's dark ground it cannot be seen at all, so a sheet that
+   is half photographs and half blanks still reads as one sheet. */
+.es-frame__shot::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto auto;
+  z-index: 1;
+  width: 42%;
+  height: 48%;
+  pointer-events: none;
+  background: radial-gradient(
+    120% 120% at 100% 0,
+    color-mix(in srgb, var(--ink) 80%, transparent),
+    transparent 72%
+  );
+}
+
 .es-frame__index {
   position: absolute;
   top: 0.5rem;
@@ -1034,7 +1055,7 @@ html:has(.event-site) body {
   z-index: 2;
   font-size: 0.6875rem;
   color: color-mix(in srgb, var(--gold) 88%, transparent);
-  text-shadow: 0 1px 6px var(--ink);
+  text-shadow: 0 1px 6px var(--ink), 0 0 14px var(--ink);
 }
 
 .es-frame__cap {

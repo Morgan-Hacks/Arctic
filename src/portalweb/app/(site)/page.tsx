@@ -222,7 +222,12 @@ function EventHome() {
         <Reveal group>
           <Recap frames={recap.frames} />
         </Reveal>
-        <p className="es-note es-recap__pending">{recap.note}</p>
+        {/* The pending note is about the blanks, so it goes when the last
+            one does rather than sitting under six photographs claiming
+            something is missing. */}
+        {recap.frames.some((frame) => frame.src === null) ? (
+          <p className="es-note es-recap__pending">{recap.note}</p>
+        ) : null}
       </section>
 
       <section className="es-sec">
