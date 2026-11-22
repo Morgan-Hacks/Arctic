@@ -246,6 +246,62 @@ export const siteConfig = {
   ],
 
   /**
+   * The recap, as a contact sheet.
+   *
+   * This took the place of a wall of screenshots of the five previous sites.
+   * A picture of a website tells somebody deciding whether to give up a
+   * weekend nothing about the weekend. It only proves the event has a
+   * history, and the ledger under /editions proves that better, with links
+   * they can click.
+   *
+   * So this is the event instead, in the order the weekend runs. Every frame
+   * is empty today, because nobody has sent photographs yet: `src` is null
+   * and the frame draws itself as a marked blank rather than as a broken
+   * image. Dropping a file into public/recap/ and filling in `src` is the
+   * whole change, one line per frame, and the captions already say what each
+   * frame is for.
+   *
+   * The captions describe the weekend rather than any one year, because
+   * there are no photographs of a particular year to caption. When the
+   * pictures arrive, caption them by what is actually in them.
+   */
+  recap: {
+    note: "The photographs are not here yet. Every frame is marked and waiting for one.",
+    frames: [
+      {
+        caption: "Doors open",
+        note: "Badge pickup and breakfast, early on the Saturday.",
+        src: null as string | null,
+      },
+      {
+        caption: "Finding a team",
+        note: "The structured hour for everybody who arrived without one.",
+        src: null as string | null,
+      },
+      {
+        caption: "The long middle",
+        note: "Saturday afternoon, once the room has settled into building.",
+        src: null as string | null,
+      },
+      {
+        caption: "Overnight",
+        note: "The room stays open, and some of it keeps going.",
+        src: null as string | null,
+      },
+      {
+        caption: "Demos",
+        note: "Sunday afternoon, after submissions close.",
+        src: null as string | null,
+      },
+      {
+        caption: "Judging",
+        note: "Judges walking the room, asking people what they built.",
+        src: null as string | null,
+      },
+    ],
+  },
+
+  /**
    * The five editions, oldest first.
    *
    * Each year had its own site and each one is still up, so the links go out
@@ -257,14 +313,18 @@ export const siteConfig = {
    * 2027 is in the list with no link, because it is the page you are on.
    */
   /**
-   * The previews under /editions are screenshots of each year's own site,
-   * taken from the live page and scaled to 800px wide. They are in
-   * public/editions/ rather than hotlinked, because a hotlinked screenshot
-   * of a site is just that site's bandwidth and it breaks the day somebody
-   * takes the old host down.
+   * `preview` is no longer rendered anywhere.
    *
-   * Re-take them if a year's site changes. 2023's was captured scrolled down
-   * past the fold, because the top of that page is empty sky.
+   * These were screenshots of each year's own site, shown as a wall on the
+   * home page and under /editions. The wall is gone: see `recap` above for
+   * why a picture of a website was the wrong thing to show somebody. The
+   * record is a ledger of text and links now, which proves the same five
+   * years and leaves room for photographs of the event.
+   *
+   * The files are still in public/editions/ and the paths still correct, so
+   * bringing the wall back is a rendering change and not a re-shoot. If a
+   * year's site changes in the meantime the screenshot is stale, which
+   * matters only on the day somebody wants it again.
    */
   editions: [
     {

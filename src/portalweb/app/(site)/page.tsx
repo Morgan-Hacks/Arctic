@@ -1,4 +1,5 @@
-import { ArrowUpRight, Frame, SectionHead, SplitWords, Ticker } from "@/components/event-site/frame";
+import { Frame, SectionHead, SplitWords, Ticker } from "@/components/event-site/frame";
+import { Recap } from "@/components/event-site/recap";
 import { CountUp, Reveal, RotatingWord, VaultDial } from "@/components/event-site/motion";
 import { Skyline } from "@/components/event-site/skyline";
 import { EVENT_SITE, isOn } from "@/lib/features";
@@ -14,7 +15,7 @@ const {
   ticker,
   figures,
   weekend,
-  editions,
+  recap,
   sponsors,
 } = siteConfig;
 
@@ -80,74 +81,6 @@ function Holding() {
         <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
       </footer>
     </div>
-  );
-}
-
-/**
- * The five editions, as a wall of screenshots.
- *
- * It was a list of years and sentences, which is the right shape for a
- * reference and the wrong one for the argument this section is making. The
- * argument is "look how much of this there already is", and five actual
- * screenshots make it in a second where five paragraphs made somebody read.
- *
- * Each image is the year's own site as it stands today, so the wall is also
- * the one part of this page nobody has to maintain: it is true by
- * construction, and when a year's site changes the screenshot is wrong in a
- * way that is visible rather than silent.
- */
-export function EditionGrid() {
-  return (
-    <ol className="es-wall">
-      {editions.map((entry) => {
-        const live = entry.href !== null;
-        const Card = live ? "a" : "div";
-
-        return (
-          <li key={entry.year} className={`es-card${live ? "" : " es-card--now"}`}>
-            <Card
-              {...(live ? { href: entry.href as string } : {})}
-              className="es-card__body"
-            >
-              <div className="es-card__shot">
-                {entry.preview === null ? (
-                  // 2027 has no screenshot because 2027 is this page. A
-                  // placeholder that admitted nothing would read as a
-                  // missing image, so it says what it is.
-                  <div className="es-card__here">
-                    <span className="es-label">You are here</span>
-                  </div>
-                ) : (
-                  <img
-                    src={entry.preview}
-                    alt={`The MorganHacks ${entry.year} website`}
-                    width={800}
-                    height={455}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                )}
-              </div>
-
-              <div className="es-card__meta">
-                <span className="es-card__year">{entry.year}</span>
-                <span className="es-card__text">
-                  {entry.dates === null ? null : (
-                    <span className="es-card__dates es-label">{entry.dates}</span>
-                  )}
-                  <span className="es-card__note">{entry.note}</span>
-                </span>
-                {live ? (
-                  <span className="es-card__go" aria-hidden="true">
-                    <ArrowUpRight />
-                  </span>
-                ) : null}
-              </div>
-            </Card>
-          </li>
-        );
-      })}
-    </ol>
   );
 }
 
@@ -255,7 +188,7 @@ function EventHome() {
           folio="03"
           kicker="The record"
           heading="One April at a time."
-          lede="Every edition had its own site, and every one of them is still up."
+          lede="Five Aprils since 2023, through a change of organizers every time."
         />
 
         <dl className="es-figures">
@@ -269,13 +202,31 @@ function EventHome() {
           ))}
         </dl>
 
-        <Reveal group>
-          <EditionGrid />
-        </Reveal>
+        {/* The years themselves are a ledger of text and links, and it lives
+            on its own page. Five rows of it here would push the recap below
+            the fold, and the recap is what somebody is actually asking for
+            when they want to know what this weekend is. */}
+        <p className="es-note">
+          <a href="/editions">Every edition</a>, with the dates and a link out to each
+          site.
+        </p>
       </section>
 
       <section className="es-sec">
-        <SectionHead folio="04" kicker="Sponsors" heading="It is free because it is paid for." />
+        <SectionHead
+          folio="04"
+          kicker="The recap"
+          heading="What the weekend looks like."
+          lede="Saturday morning to Sunday afternoon, in the order it happens."
+        />
+        <Reveal group>
+          <Recap frames={recap.frames} />
+        </Reveal>
+        <p className="es-note es-recap__pending">{recap.note}</p>
+      </section>
+
+      <section className="es-sec">
+        <SectionHead folio="05" kicker="Sponsors" heading="It is free because it is paid for." />
         <div className="es-closing">
           <p>{sponsors.letter[1]}</p>
           <p>

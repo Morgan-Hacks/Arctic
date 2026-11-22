@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Frame, SectionHead } from "@/components/event-site/frame";
+import { EditionLedger } from "@/components/event-site/ledger";
 import { Reveal } from "@/components/event-site/motion";
 import { EVENT_SITE, isOn } from "@/lib/features";
-import { EditionGrid } from "../page";
 
 export const metadata: Metadata = {
   title: "Every MorganHacks",
@@ -34,7 +34,7 @@ export default function EditionsPage() {
           lede="Nothing here is reconstructed. The links go out to the sites each year's team built."
         />
         <Reveal group>
-          <EditionGrid />
+          <EditionLedger />
         </Reveal>
       </section>
 
