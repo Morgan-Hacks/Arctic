@@ -4,6 +4,7 @@ import { EVENT_SITE, isOn } from "@/lib/features";
 import { siteConfig } from "@/site.config";
 import "./globals.css";
 import "./event-site.css";
+import "./evidence-board.css";
 
 /**
  * A distinctive display face and a refined body face, loaded here and nowhere

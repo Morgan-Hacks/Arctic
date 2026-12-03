@@ -1,23 +1,9 @@
-import { Frame, SectionHead, SplitWords, Ticker } from "@/components/event-site/frame";
-import { Recap } from "@/components/event-site/recap";
-import { CountUp, Reveal, RotatingWord, VaultDial } from "@/components/event-site/motion";
-import { Skyline } from "@/components/event-site/skyline";
+import { EvidenceBoard } from "@/components/event-site/evidence-board";
+import { Frame } from "@/components/event-site/frame";
 import { EVENT_SITE, isOn } from "@/lib/features";
 import { siteConfig } from "@/site.config";
 
-const {
-  announcement,
-  contactEmail,
-  socials,
-  mlh,
-  edition,
-  facts,
-  ticker,
-  figures,
-  weekend,
-  recap,
-  sponsors,
-} = siteConfig;
+const { announcement, contactEmail, socials, mlh } = siteConfig;
 
 /**
  * The public page between editions.
@@ -85,160 +71,150 @@ function Holding() {
 }
 
 function EventHome() {
+  const current = siteConfig.editions.find((edition) => edition.year === siteConfig.year)!;
+  const tracks: ReadonlyArray<readonly [string, string]> = [
+    ["Lockpick", "Hardware"],
+    ["High roller", "Entertainment"],
+    ["Robin Hood", "Social good"],
+    ["Blackout", "Cybersecurity"],
+    ["Mastermind", "Education"],
+    ["Pulse", "Healthcare"],
+  ];
+
   return (
     <Frame current="home">
-      <section className="es-hero">
-        <div className="es-hero__top">
-          <div>
-            <p className="es-badge">
-              <span className="es-badge__dot" aria-hidden="true" />
-              {edition.eyebrow}
+      <section className="hero" id="top">
+        <div className="wrap">
+          <div className="copy">
+            <p className="eb rise d1">Case file no. 2027-05 · year five</p>
+            <h1 className="disp h1">
+              Take <span className="w2">Five.<svg className="under" viewBox="0 0 600 24" aria-hidden="true"><path d="M8 15 C160 4 330 24 592 9" /></svg></span>
+            </h1>
+            <span className="stamp hs" aria-hidden="true">Top secret</span>
+            <p className="lede rise d2">
+              Five years of building something real. Now we need a crew for the next MorganHacks.
             </p>
 
-            {/* The fixed part of the sentence arrives a word at a time, then
-                the part that changes starts changing. */}
-            <h1 className="es-hero__title">
-              <SplitWords text={edition.headlineLead} />{" "}
-              <RotatingWord words={edition.rotating} />
-            </h1>
-
-            <p className="es-hero__deck">{edition.deck}</p>
-
-            <div className="es-hero__actions">
-              <a className="es-btn" href="/sponsors">
-                Sponsor us
-              </a>
-              <a className="es-btn es-btn--ghost" href="/editions">
-                Every edition
-              </a>
+            <div className="file rise d2" aria-label="MorganHacks 2027 event details">
+              <span className="tl" style={{ "--ch": "30ch", "--d": ".2s" } as React.CSSProperties}>
+                SUBJECT: Morgan State University
+              </span>
+              <span className="tl" style={{ "--ch": "22ch", "--d": ".45s" } as React.CSSProperties}>
+                TARGET DATE: April 2027 · exact dates to come
+              </span>
+              <span className="tl" style={{ "--ch": "22ch", "--d": ".7s" } as React.CSSProperties}>
+                LOCATION: Baltimore, Maryland
+              </span>
+              <span className="tl" style={{ "--ch": "18ch", "--d": ".95s" } as React.CSSProperties}>
+                CREW SIZE: 2 to 4
+              </span>
+              <span className="tl" style={{ "--ch": "19ch", "--d": "1.2s" } as React.CSSProperties}>
+                STATUS: RECRUITING
+              </span>
             </div>
 
-            {/* No apply button, because there is nowhere for it to go. A
-                control that opens nothing is the thing the holding page
-                exists to avoid, which is a dead form left up. */}
-            <p className="es-note" style={{ marginTop: "1.25rem" }}>
-              Applications are not open yet. The dates are announced here first.
-            </p>
+            <div className="cta rise d3">
+              <a className="btn p" href="#join">Sign on to the crew</a>
+              <a className="btn g" href="#evidence">Open the evidence</a>
+            </div>
           </div>
 
-          <VaultDial />
+          <div className="collage" aria-hidden="true">
+            <div className="bigfive" aria-hidden="true">5</div>
+            <div className="shot s1"><span className="img i1" /><em>Year one · 2023</em></div>
+            <div className="shot s2"><span className="img i2" /><em>Four years in the making</em></div>
+            <div className="shot s3"><span className="img i3" /><em>The next file · 2027</em></div>
+            <div className="sticky">MorganHacks<br />2027</div>
+          </div>
         </div>
+      </section>
 
-        <div className="es-panel">
-          <dl className="es-facts">
-            {facts.map((fact) => (
-              <div key={fact.label}>
-                <dt className="es-label">{fact.label}</dt>
-                <dd>{fact.value}</dd>
-              </div>
+      <section className="bsec" id="evidence">
+        <div className="wrap bhead reveal">
+          <div className="eb">Exhibit A · five editions</div>
+          <h2 className="disp title">Five years of evidence.</h2>
+          <p className="sub">Every edition left a trail. Open a file to visit the old site and see what came before.</p>
+        </div>
+        <EvidenceBoard editions={siteConfig.editions} current={current} contactEmail={contactEmail} />
+        <div className="tear" aria-hidden="true" />
+      </section>
+
+      <section className="anni">
+        <div className="wrap">
+          <div className="sheet reveal">
+            <span className="clip" aria-hidden="true" />
+            <span className="five" aria-hidden="true">5</span>
+            <div className="eb">Case reopened</div>
+            <h2 className="disp title">Five years. One more job.</h2>
+            <p className="sub">We started small and kept raising the stakes. Year five is the next chapter.</p>
+            <div className="stats" aria-label="MorganHacks at a glance">
+              <div className="row"><span className="cnt c1" aria-label="5" /><span>Years running</span></div>
+              <div className="row"><span className="cnt c2" aria-label="6" /><span>Tracks to crack</span></div>
+              <div className="row"><span className="cw">2 to 4</span><span>Hackers per crew</span></div>
+              <div className="row"><span className="cw">$0</span><span>Cost to attend</span></div>
+            </div>
+            <div className="big">Case<br />reopened</div>
+          </div>
+        </div>
+      </section>
+
+      <section className="brief" id="briefing">
+        <div className="wrap">
+          <div className="reveal">
+            <div className="eb">The briefing</div>
+            <h2 className="disp title">Plan the score.</h2>
+            <p className="sub">A weekend to make something with your crew. The full schedule will be filed here when it is ready.</p>
+          </div>
+          <div className="cards">
+            <article className="card reveal">
+              <span className="tape" aria-hidden="true" />
+              <h3>The plan</h3>
+              <p>Kickoff, build time, beginner-friendly workshops and demos in one weekend. Exact timings to come.</p>
+            </article>
+            <article className="card reveal">
+              <span className="tape" aria-hidden="true" />
+              <h3>The loot</h3>
+              <p>Build something worth showing off. Prize and judging details will be posted with the full briefing.</p>
+            </article>
+            <article className="card reveal">
+              <span className="tape" aria-hidden="true" />
+              <h3>The crew</h3>
+              <p>Teams of 2 to 4. Bring your people or find a crew when you get here. First-timers are welcome.</p>
+            </article>
+          </div>
+          <div className="tags" aria-label="Project tracks">
+            {tracks.map(([name, category]) => (
+              <span className="tag" key={name}><b>{name}</b><small>{category}</small></span>
             ))}
-          </dl>
-        </div>
-
-        {/* Baltimore, as a blueprint over a grid. The one piece of scenery
-            that is specific to MorganHacks rather than decoration that could
-            belong to anybody. */}
-        <div className="es-city">
-          <Skyline />
+          </div>
         </div>
       </section>
 
-      {/* The band under the hero. Full bleed, moving, and every line of it
-          written down at rest somewhere further down the page. */}
-      <Ticker items={ticker} />
-
-      <section className="es-sec">
-        <SectionHead folio="01" kicker="The event" heading="What it is." />
-        <Reveal>
-        <div className="es-prose es-prose--two es-prose--drop">
-          {edition.lede.map((para) => (
-            <p key={para.slice(0, 24)}>{para}</p>
-          ))}
+      <section className="sband">
+        <div className="wrap reveal">
+          <div>
+            <div className="eb">Investors wanted</div>
+            <h2 className="disp">Want to back the job?</h2>
+          </div>
+          <a className="btn p" href="/sponsors">See sponsor tiers</a>
         </div>
-        </Reveal>
       </section>
 
-      <section className="es-sec">
-        <SectionHead
-          folio="02"
-          kicker="The weekend"
-          heading="Saturday to Sunday."
-          lede="The running order is not set yet. The shape of it has been the same for five years."
-        />
-        <Reveal group>
-        <div className="es-weekend">
-          {weekend.map((part) => (
-            <div key={part.heading}>
-              <h3>{part.heading}</h3>
-              <p className="es-weekend__body">{part.body}</p>
+      <section className="join" id="join">
+        <div className="wrap">
+          <div className="eb">Your move</div>
+          <h2 className="disp title">Join the crew.</h2>
+          <div className="slip reveal">
+            <div className="l">
+              <div className="eb">Hacker applications</div>
+              <h3>MorganHacks 2027</h3>
+              <p>Applications are not open yet. Email us if you want to hear when the briefing is ready.</p>
             </div>
-          ))}
-        </div>
-        </Reveal>
-
-        <blockquote className="es-pull">
-          You arrive with an idea or with none at all, and you leave having
-          built something with people you had not met.
-          <cite>What the weekend is</cite>
-        </blockquote>
-      </section>
-
-      <section className="es-sec">
-        <SectionHead
-          folio="03"
-          kicker="The record"
-          heading="One April at a time."
-          lede="Five Aprils since 2023, through a change of organizers every time."
-        />
-
-        <dl className="es-figures">
-          {figures.map((figure) => (
-            <div key={figure.label}>
-              <dt className="es-figures__n">
-                <CountUp value={figure.n} />
-              </dt>
-              <dd className="es-figures__label">{figure.label}</dd>
+            <div className="r">
+              <a className="btn p ping" href={`mailto:${contactEmail}?subject=MorganHacks%202027%20updates`}>Sign on</a>
+              <span className="eb">No. 2027-05</span>
             </div>
-          ))}
-        </dl>
-
-        {/* The years themselves are a ledger of text and links, and it lives
-            on its own page. Five rows of it here would push the recap below
-            the fold, and the recap is what somebody is actually asking for
-            when they want to know what this weekend is. */}
-        <p className="es-note">
-          <a href="/editions">Every edition</a>, with the dates and a link out to each
-          site.
-        </p>
-      </section>
-
-      <section className="es-sec">
-        <SectionHead
-          folio="04"
-          kicker="The recap"
-          heading="What the weekend looks like."
-          lede="Saturday morning to Sunday afternoon, in the order it happens."
-        />
-        <Reveal group>
-          <Recap frames={recap.frames} />
-        </Reveal>
-        {/* The pending note is about the blanks, so it goes when the last
-            one does rather than sitting under six photographs claiming
-            something is missing. */}
-        {recap.frames.some((frame) => frame.src === null) ? (
-          <p className="es-note es-recap__pending">{recap.note}</p>
-        ) : null}
-      </section>
-
-      <section className="es-sec">
-        <SectionHead folio="05" kicker="Sponsors" heading="It is free because it is paid for." />
-        <div className="es-closing">
-          <p>{sponsors.letter[1]}</p>
-          <p>
-            <a className="es-btn" href="/sponsors">
-              Read the prospectus
-            </a>
-          </p>
+          </div>
         </div>
       </section>
     </Frame>

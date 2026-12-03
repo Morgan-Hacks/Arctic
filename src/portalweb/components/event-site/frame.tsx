@@ -1,6 +1,5 @@
 import { Fragment } from "react";
 
-import { Torch } from "@/components/event-site/motion";
 import { siteConfig } from "@/site.config";
 
 /**
@@ -15,9 +14,11 @@ import { siteConfig } from "@/site.config";
 
 /** The pages, in the order the masthead lists them. */
 const NAV = [
-  { id: "home", href: "/", label: "Home" },
+  { id: "home", href: "/#evidence", label: "Evidence" },
+  { id: "editions", href: "/editions", label: "Year five" },
+  { id: "briefing", href: "/#briefing", label: "Briefing" },
   { id: "sponsors", href: "/sponsors", label: "Sponsors" },
-  { id: "editions", href: "/editions", label: "Editions" },
+  { id: "join", href: "/#join", label: "Sign on" },
 ] as const;
 
 export type NavId = (typeof NAV)[number]["id"];
@@ -146,33 +147,17 @@ export function SectionHead({
 
 export function Frame({ current, children }: { current: NavId; children: React.ReactNode }) {
   return (
-    <div className="event-site">
+    <div className="event-site ev">
       <a className="es-skip" href="#main">
         Skip to content
       </a>
 
-      {/* Outside the shell, because a sticky bar that is only as wide as the
-          content column has two visible edges with the background showing
-          past them. It carries its own inner column instead. */}
-      {/* The pool of light that follows the pointer. First child, because it
-          is scenery: it sits on the same layer as the mesh and the grain,
-          under everything that is actually read. */}
-      <Torch />
-
-      <header className="es-masthead">
-        {/* How far down the page you are, as a hot line under the bar. Driven
-            by a scroll timeline in CSS, so it costs no JavaScript at all and
-            simply does not appear in a browser that cannot do that. */}
-        <span className="es-progress" aria-hidden="true" />
-
-        <div className="es-masthead__inner">
-          <a className="es-masthead__mark" href="/">
-            {/* Two rings and a centre: a dial, small enough to read as a
-                mark rather than as an illustration of one. */}
-            <span className="es-masthead__dot" aria-hidden="true" />
-            MorganHacks
+      <header className="nav">
+        <div className="wrap">
+          <a className="logo" href="/" aria-label="MorganHacks home">
+            <b>MH</b> MorganHacks
           </a>
-          <nav className="es-nav" aria-label="Pages">
+          <nav className="tabs" aria-label="Pages">
             {NAV.map((item) => (
               <a
                 key={item.id}
@@ -186,31 +171,30 @@ export function Frame({ current, children }: { current: NavId; children: React.R
         </div>
       </header>
 
-      <div className="es-shell">
-        <main id="main">{children}</main>
+      <main id="main">{children}</main>
 
-        <footer className="es-footer">
+      <footer className="foot">
+        <div className="wrap">
           <div>
-            <div className="es-footer__links">
+            <div className="foot__links">
               <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>
-              <a href={siteConfig.socials.instagram}>Instagram</a>
-              <a href={siteConfig.socials.linkedin}>LinkedIn</a>
+              <a href={siteConfig.socials.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+              <a href={siteConfig.socials.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
             </div>
-            <p className="es-footer__fine">
+            <p className="foot__fine">
               MorganHacks is organized by students at Morgan State University in Baltimore. It is
               free to attend.
             </p>
           </div>
 
-          {/* Hotlinked from MLH's own host, which is what they ask for. */}
-          <a className="es-mlh" href={siteConfig.mlh.href}>
+          <a className="foot__mlh" href={siteConfig.mlh.href} target="_blank" rel="noopener noreferrer">
             <img
               src={siteConfig.mlh.badge}
               alt={`Major League Hacking ${siteConfig.mlh.season} Hackathon Season`}
             />
           </a>
-        </footer>
-      </div>
+        </div>
+      </footer>
     </div>
   );
 }
