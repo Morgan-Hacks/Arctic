@@ -1,0 +1,91 @@
+.settings {
+  position: relative;
+  max-width: 24rem;
+  color: var(--ink);
+  font-size: 13px;
+}
+
+.settings summary {
+  cursor: pointer;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.settings form {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(22rem, calc(100vw - 2rem));
+  padding: 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: var(--raised);
+  box-shadow: 0 14px 40px rgb(0 0 0 / 16%);
+}
+
+.settings label {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: 600;
+}
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--sunken);
+  color: var(--muted);
+}
+
+.inputRow input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
+
+.inputRow input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.settings p {
+  margin: 8px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.settings .error {
+  color: var(--stop);
+}
+
+.settings .status {
+  color: var(--accent);
+}
+
+.settings button {
+  min-height: 36px;
+  margin-top: 4px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.settings button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+}

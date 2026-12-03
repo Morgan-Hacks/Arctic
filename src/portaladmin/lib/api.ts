@@ -204,6 +204,7 @@ export type FormSummary = {
   id: string;
   eventId: string;
   code: string;
+  alias: string | null;
   name: string;
   kind: string;
   closesAt: string | null;
@@ -225,6 +226,7 @@ export type FormSummary = {
 export type FormRow = {
   id: string;
   code: string;
+  alias: string | null;
   name: string;
   kind: string;
   closesAt: string | null;

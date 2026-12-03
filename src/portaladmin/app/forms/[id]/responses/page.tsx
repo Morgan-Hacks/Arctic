@@ -83,6 +83,7 @@ export default async function FormResponses({
       <div className={styles.page}>
         <div className={styles.header}>
           <FormHeader form={form} published={published} tab="responses" responseCount={responseCount}
+            canManage={mine.has("forms.manage")}
             actions={mine.has("applications.export") && responseCount > 0 ? (
               <div className={styles.headerActions}>
                 <GoogleSheetsButton formId={id} name={form.name} />

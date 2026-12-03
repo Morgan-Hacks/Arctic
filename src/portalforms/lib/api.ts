@@ -119,6 +119,7 @@ export type PublicForm = {
   mlhSeason?: number | null;
   theme?: import("../../../libs/ui/form-theme").FormTheme;
   code: string;
+  alias?: string | null;
   name: string;
   kind: string;
   open: boolean;

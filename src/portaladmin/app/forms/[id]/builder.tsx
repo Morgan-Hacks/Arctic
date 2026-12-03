@@ -455,7 +455,8 @@ export function Builder({
   return (
     <div className={styles.builder} data-preview={previewOnly} data-expanded={previewOnly || editorExpanded} data-editable={canManage}>
       <FormHeader form={form} published={published} draftVersion={draftVersion} responseCount={responseCount} tab="questions"
-        actions={previewOnly ? <PreviewActions code={form.code} published={!!published} /> : actions}
+        canManage={canManage}
+        actions={previewOnly ? <PreviewActions code={form.code} alias={form.alias} published={!!published} /> : actions}
         collapsed={previewOnly || editorExpanded}
         backAction={previewOnly ? <div className={styles.previewNavigation}>
           <button type="button" className={styles.previewBack} aria-label="Back to editor" title="Back to editor" onClick={() => setPreviewOnly(false)}>

@@ -12,8 +12,9 @@ import type { FormField } from "@/lib/api";
 import { previewPages, previewProblem } from "./preview-answers";
 import styles from "./builder.module.css";
 
-export function PreviewActions({ code, published }: { code: string; published: boolean }) {
-  const { state, copy } = useCopy(code);
+export function PreviewActions({ code, alias, published }: { code: string; alias?: string | null; published: boolean }) {
+  const path = alias || code;
+  const { state, copy } = useCopy(path);
   return (
     <div className={styles.previewActions}>
       <span className={styles.previewStatus} data-live={published}>
@@ -25,7 +26,7 @@ export function PreviewActions({ code, published }: { code: string; published: b
         {state === "copied" ? "Link copied" : "Copy responder link"}
       </button>
       <span className={styles.dragInstructions} role="status">{state === "copied" ? "Link copied." : null}</span>
-      <ErrorToast message={state === "failed" ? `Could not copy. The link is ${publicLink(code)}` : null} />
+      <ErrorToast message={state === "failed" ? `Could not copy. The link is ${publicLink(path)}` : null} />
     </div>
   );
 }

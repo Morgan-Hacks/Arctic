@@ -128,11 +128,12 @@ function CopyState({
  * no way to check what landed on the clipboard before it is pasted somewhere
  * public.
  */
-export function CopyLink({ code, name, appearance = "compact" }: { code: string; name?: string; appearance?: "compact" | "header" }) {
-  const { state, copy } = useCopy(code);
+export function CopyLink({ code, alias, name, appearance = "compact" }: { code: string; alias?: string | null; name?: string; appearance?: "compact" | "header" }) {
+  const path = alias || code;
+  const { state, copy } = useCopy(path);
   const address = (
-    <span id={`link-${code}`} className={pageStyles.address} title={publicLink(code)}>
-      <span>{shownHost(code)}</span><strong>{code}</strong>
+    <span id={`link-${code}`} className={pageStyles.address} title={publicLink(path)}>
+      <span>{shownHost(path)}</span><strong>{path}</strong>
     </span>
   );
 
@@ -141,7 +142,7 @@ export function CopyLink({ code, name, appearance = "compact" }: { code: string;
       {appearance === "header" ? (
         <button type="button" onClick={copy} className={pageStyles.headerCopy}
           aria-label={name ? `Copy link to ${name}` : "Copy link"}
-          aria-describedby={`link-${code}`} title={state === "copied" ? "Link copied" : publicLink(code)}>
+          aria-describedby={`link-${code}`} title={state === "copied" ? "Link copied" : publicLink(path)}>
           <Icon icon={state === "copied" ? Tick02Icon : Link04Icon} size={16} />
           {address}
         </button>
@@ -164,7 +165,7 @@ export function CopyLink({ code, name, appearance = "compact" }: { code: string;
         </span>
       )}
       <span role="status" className={pageStyles.copyFeedback}>{state === "copied" ? "Link copied." : null}</span>
-      <ErrorToast message={state === "failed" ? `Could not copy. The link is ${publicLink(code)}` : null} />
+      <ErrorToast message={state === "failed" ? `Could not copy. The link is ${publicLink(path)}` : null} />
     </span>
   );
 }

@@ -14,8 +14,8 @@ import { siteConfig } from "@/site.config";
 
 /** The pages, in the order the masthead lists them. */
 const NAV = [
-  { id: "home", href: "/#evidence", label: "Evidence" },
-  { id: "editions", href: "/editions", label: "Year five" },
+  { id: "home", href: "/#board", label: "Evidence" },
+  { id: "editions", href: "/#year5", label: "Year five" },
   { id: "briefing", href: "/#briefing", label: "Briefing" },
   { id: "sponsors", href: "/sponsors", label: "Sponsors" },
   { id: "join", href: "/#join", label: "Sign on" },
@@ -154,7 +154,7 @@ export function Frame({ current, children }: { current: NavId; children: React.R
 
       <header className="nav">
         <div className="wrap">
-          <a className="logo" href="/" aria-label="MorganHacks home">
+          <a className="logo" href="/#top" aria-label="MorganHacks home">
             <b>MH</b> MorganHacks
           </a>
           <nav className="tabs" aria-label="Pages">
@@ -175,24 +175,8 @@ export function Frame({ current, children }: { current: NavId; children: React.R
 
       <footer className="foot">
         <div className="wrap">
-          <div>
-            <div className="foot__links">
-              <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>
-              <a href={siteConfig.socials.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
-              <a href={siteConfig.socials.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            </div>
-            <p className="foot__fine">
-              MorganHacks is organized by students at Morgan State University in Baltimore. It is
-              free to attend.
-            </p>
-          </div>
-
-          <a className="foot__mlh" href={siteConfig.mlh.href} target="_blank" rel="noopener noreferrer">
-            <img
-              src={siteConfig.mlh.badge}
-              alt={`Major League Hacking ${siteConfig.mlh.season} Hackathon Season`}
-            />
-          </a>
+          <span>MorganHacks {siteConfig.year}, Morgan State University</span>
+          <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>
         </div>
       </footer>
     </div>

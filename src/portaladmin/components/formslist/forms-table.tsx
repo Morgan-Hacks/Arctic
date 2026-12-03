@@ -28,7 +28,7 @@ export function FormsTable({ forms, now }: { forms: FormRow[]; now: number }) {
         <div className={styles.questionCount} aria-label={form.questions === null ? "Question count not available" : `${form.questions} ${form.questions === 1 ? "question" : "questions"}`}>
           <strong>{form.questions ?? "—"}</strong><span>{form.questions === 1 ? "question" : "questions"}</span>
         </div>
-        <div className={styles.linkCell}><CopyLink code={form.code} name={form.name} /></div>
+        <div className={styles.linkCell}><CopyLink code={form.code} alias={form.alias} name={form.name} /></div>
         <Link href={`/forms/${form.id}`} className={styles.openForm} aria-label={`Open ${form.name}`}><Icon icon={ArrowRight01Icon} size={18} /></Link>
       </li>)}
     </ul>

@@ -20,7 +20,7 @@ export function FormCardMenu({ form, canManage }: { form: FormRow; canManage: bo
   const focusLast = useRef(false);
   const [open, setOpen] = useState(false);
   const [action, setAction] = useState<Action | null>(null);
-  const { state, copy } = useCopy(form.code);
+  const { state, copy } = useCopy(form.alias || form.code);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -86,7 +86,7 @@ export function FormCardMenu({ form, canManage }: { form: FormRow; canManage: bo
         <button type="button" role="menuitem" tabIndex={-1} className={styles.menuDanger} onClick={() => choose("remove")}><Icon icon={Delete02Icon} size={18} />Remove</button>
       </> : null}
       <span role="status" className={styles.menuStatus}>{state === "copied" ? "Link copied to clipboard." : null}</span>
-      <ErrorToast message={state === "failed" ? `Could not copy. ${publicLink(form.code)}` : null} />
+      <ErrorToast message={state === "failed" ? `Could not copy. ${publicLink(form.alias || form.code)}` : null} />
     </div>
     {action ? <FormActionDialog form={form} action={action} onClose={() => { setAction(null); trigger.current?.focus(); }} /> : null}
   </>;

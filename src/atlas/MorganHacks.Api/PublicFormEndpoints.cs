@@ -185,6 +185,7 @@ public static class PublicFormEndpoints
             return Results.Ok(new
             {
                 code = form.Code,
+                alias = form.Alias,
                 name = form.Name,
                 theme = published.Theme ?? FormTheme.Default,
                 mlhSeason,
@@ -201,6 +202,7 @@ public static class PublicFormEndpoints
             return Results.Ok(new
             {
                 code = form.Code,
+                alias = form.Alias,
                 name = form.Name,
                 theme = published.Theme ?? FormTheme.Default,
                 mlhSeason,
@@ -229,6 +231,7 @@ public static class PublicFormEndpoints
             return Results.Ok(new
             {
                 code = form.Code,
+                alias = form.Alias,
                 name = form.Name,
                 theme = published.Theme ?? FormTheme.Default,
                 mlhSeason,
@@ -245,6 +248,7 @@ public static class PublicFormEndpoints
         return Results.Ok(new
         {
             code = form.Code,
+            alias = form.Alias,
             name = form.Name,
             theme = published.Theme ?? FormTheme.Default,
             mlhSeason,

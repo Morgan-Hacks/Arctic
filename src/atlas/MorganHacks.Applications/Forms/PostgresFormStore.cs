@@ -32,7 +32,7 @@ public sealed class PostgresFormStore(NpgsqlDataSource dataSource) : IFormStore
     /// it was built for.
     /// </remarks>
     private const string FormColumns =
-        "id, event_id, code, name, kind, closes_at, requires_sign_in, eligible_statuses";
+        "id, event_id, code, name, kind, closes_at, requires_sign_in, eligible_statuses, alias";
 
     public async Task<Form> CreateAsync(
         Guid eventId, string name, string kind, Guid? actorId, CancellationToken ct = default)
@@ -71,7 +71,8 @@ public sealed class PostgresFormStore(NpgsqlDataSource dataSource) : IFormStore
     public async Task<Form?> ByCodeAsync(string code, CancellationToken ct = default)
     {
         await using var cmd = dataSource.CreateCommand(
-            $"SELECT {FormColumns} FROM applications.forms WHERE code = @code AND removed_at IS NULL");
+            $"SELECT {FormColumns} FROM applications.forms "
+            + "WHERE (code = @code OR alias = @code) AND removed_at IS NULL");
         cmd.Parameters.AddWithValue("code", code.Trim().ToLowerInvariant());
 
         await using var reader = await cmd.ExecuteReaderAsync(ct);
@@ -117,6 +118,17 @@ public sealed class PostgresFormStore(NpgsqlDataSource dataSource) : IFormStore
         return await reader.ReadAsync(ct) ? ReadForm(reader) : null;
     }
 
+    public async Task<Form?> SaveAliasAsync(Guid formId, string? alias, CancellationToken ct = default)
+    {
+        await using var cmd = dataSource.CreateCommand(
+            $"UPDATE applications.forms SET alias = @alias "
+            + $"WHERE id = @id AND removed_at IS NULL RETURNING {FormColumns}");
+        cmd.Parameters.AddWithValue("id", formId);
+        cmd.Parameters.AddWithValue("alias", (object?)alias ?? DBNull.Value);
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        return await reader.ReadAsync(ct) ? ReadForm(reader) : null;
+    }
+
     public async Task<bool> RemoveAsync(Guid formId, CancellationToken ct = default)
     {
         await using var connection = await dataSource.OpenConnectionAsync(ct);
@@ -147,7 +159,8 @@ public sealed class PostgresFormStore(NpgsqlDataSource dataSource) : IFormStore
         reader.GetString(4),
         reader.IsDBNull(5) ? null : reader.GetFieldValue<DateTimeOffset>(5),
         reader.GetBoolean(6),
-        reader.GetFieldValue<string[]>(7));
+        reader.GetFieldValue<string[]>(7),
+        reader.IsDBNull(8) ? null : reader.GetString(8));
 
     public async Task<Form?> SaveAudienceAsync(
         Guid formId,

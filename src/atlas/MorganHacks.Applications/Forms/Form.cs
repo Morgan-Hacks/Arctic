@@ -23,7 +23,8 @@ public sealed record Form(
     string Kind,
     DateTimeOffset? ClosesAt,
     bool RequiresSignIn,
-    IReadOnlyList<string> EligibleStatuses)
+    IReadOnlyList<string> EligibleStatuses,
+    string? Alias = null)
 {
     /// <summary>Only this kind creates an applicant.</summary>
     public bool IsApplication => Kind == "application";
@@ -53,6 +54,31 @@ public sealed record Form(
     public bool Admits(string? status) =>
         status is not null
         && EligibleStatuses.Contains(status, StringComparer.Ordinal);
+}
+
+/// <summary>A human-readable alternative to a form's private share code.</summary>
+public static class FormAlias
+{
+    private static readonly HashSet<string> Reserved = new(StringComparer.Ordinal)
+    {
+        "api", "link-preview", "favicon", "icon", "apple-icon", "opengraph-image",
+        "robots", "sitemap", "manifest",
+    };
+
+    public static string? Normalize(string? alias) =>
+        string.IsNullOrWhiteSpace(alias) ? null : alias.Trim().ToLowerInvariant();
+
+    public static bool Looks(string? alias)
+    {
+        if (alias is not { Length: >= 2 and <= 40 }
+            || alias[0] is < 'a' or > 'z'
+            || alias[^1] == '-')
+            return false;
+
+        if (Reserved.Contains(alias) || FormCode.Looks(alias)) return false;
+
+        return alias.All(c => c is >= 'a' and <= 'z' or >= '0' and <= '9' or '-');
+    }
 }
 
 /// <summary>Makes the code that goes in the URL.</summary>

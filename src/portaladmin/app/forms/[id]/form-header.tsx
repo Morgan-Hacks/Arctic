@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { NavigationLink as Link } from "@/components/ui/navigation-link";
 import { Undo03Icon, ClipboardIcon, FormIcon } from "@hugeicons/core-free-icons";
 import { CopyLink } from "@/components/formslist/share-link";
+import { AliasEditor } from "./alias-editor";
 import { Icon } from "@/components/ui/icon";
 import type { FormSummary } from "@/lib/api";
 import styles from "./builder.module.css";
@@ -29,6 +30,7 @@ export function FormHeader({
   responseCount = 0,
   collapsed = false,
   backAction,
+  canManage = false,
 }: {
   form: FormSummary;
   published: { version: number; publishedAt: string | null } | null;
@@ -39,6 +41,7 @@ export function FormHeader({
   responseCount?: number;
   collapsed?: boolean;
   backAction?: ReactNode;
+  canManage?: boolean;
 }) {
   return (
     <>
@@ -77,7 +80,10 @@ export function FormHeader({
               </div>
               {published ? <p className={styles.liveVersion}>Version {published.version} is available to applicants</p> : null}
             </div>
-            <div className={styles.headerLink}><CopyLink code={form.code} name={form.name} appearance="header" /></div>
+            <div className={styles.headerLink}>
+              <CopyLink code={form.code} alias={form.alias} name={form.name} appearance="header" />
+              <AliasEditor formId={form.id} alias={form.alias} canManage={canManage} />
+            </div>
           </div>
 
           {/* The other half of the pair. Without it the two halves of a form are

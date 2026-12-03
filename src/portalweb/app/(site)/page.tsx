@@ -3,7 +3,7 @@ import { Frame } from "@/components/event-site/frame";
 import { EVENT_SITE, isOn } from "@/lib/features";
 import { siteConfig } from "@/site.config";
 
-const { announcement, contactEmail, socials, mlh } = siteConfig;
+  const { announcement, contactEmail, socials, mlh } = siteConfig;
 
 /**
  * The public page between editions.
@@ -71,10 +71,9 @@ function Holding() {
 }
 
 function EventHome() {
-  const current = siteConfig.editions.find((edition) => edition.year === siteConfig.year)!;
   const tracks: ReadonlyArray<readonly [string, string]> = [
     ["Lockpick", "Hardware"],
-    ["High roller", "Entertainment"],
+    ["High Roller", "Entertainment"],
     ["Robin Hood", "Social good"],
     ["Blackout", "Cybersecurity"],
     ["Mastermind", "Education"],
@@ -86,72 +85,70 @@ function EventHome() {
       <section className="hero" id="top">
         <div className="wrap">
           <div className="copy">
-            <p className="eb rise d1">Case file no. 2027-05 · year five</p>
+            <div className="eb rise d1">Case file no. 2027-05</div>
             <h1 className="disp h1">
-              Take <span className="w2">Five.<svg className="under" viewBox="0 0 600 24" aria-hidden="true"><path d="M8 15 C160 4 330 24 592 9" /></svg></span>
+              <span>Take</span>
+              <span className="w2">Five.<svg className="under" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 18 C80 4 150 28 230 12 S360 20 396 8" pathLength="1" /></svg></span>
             </h1>
             <span className="stamp hs" aria-hidden="true">Top secret</span>
             <p className="lede rise d2">
-              Five years of building something real. Now we need a crew for the next MorganHacks.
+              Five years of getting away with it. Now we need a crew for the biggest job yet.
             </p>
 
             <div className="file rise d2" aria-label="MorganHacks 2027 event details">
-              <span className="tl" style={{ "--ch": "30ch", "--d": ".2s" } as React.CSSProperties}>
-                SUBJECT: Morgan State University
+              <span className="tl" style={{ "--ch": "30ch", "--d": ".8s" } as React.CSSProperties}>
+                SUBJECT: Morgan State vault
               </span>
-              <span className="tl" style={{ "--ch": "22ch", "--d": ".45s" } as React.CSSProperties}>
-                TARGET DATE: April 2027 · exact dates to come
+              <span className="tl" style={{ "--ch": "22ch", "--d": "1.5s" } as React.CSSProperties}>
+                TARGET DATE: APRIL 2027
               </span>
-              <span className="tl" style={{ "--ch": "22ch", "--d": ".7s" } as React.CSSProperties}>
-                LOCATION: Baltimore, Maryland
+              <span className="tl" style={{ "--ch": "22ch", "--d": "2.1s" } as React.CSSProperties}>
+                LOCATION: MORGAN STATE
               </span>
-              <span className="tl" style={{ "--ch": "18ch", "--d": ".95s" } as React.CSSProperties}>
+              <span className="tl" style={{ "--ch": "18ch", "--d": "2.7s" } as React.CSSProperties}>
                 CREW SIZE: 2 to 4
               </span>
-              <span className="tl" style={{ "--ch": "19ch", "--d": "1.2s" } as React.CSSProperties}>
+              <span className="tl" style={{ "--ch": "19ch", "--d": "3.2s" } as React.CSSProperties}>
                 STATUS: RECRUITING
               </span>
             </div>
 
             <div className="cta rise d3">
               <a className="btn p" href="#join">Sign on to the crew</a>
-              <a className="btn g" href="#evidence">Open the evidence</a>
+              <a className="btn g" href="#board">Open the evidence</a>
             </div>
           </div>
 
-          <div className="collage" aria-hidden="true">
+          <div className="collage">
             <div className="bigfive" aria-hidden="true">5</div>
-            <div className="shot s1"><span className="img i1" /><em>Year one · 2023</em></div>
-            <div className="shot s2"><span className="img i2" /><em>Four years in the making</em></div>
-            <div className="shot s3"><span className="img i3" /><em>The next file · 2027</em></div>
-            <div className="sticky">MorganHacks<br />2027</div>
+            <div className="sticky">Year 5!!</div>
           </div>
         </div>
       </section>
 
-      <section className="bsec" id="evidence">
+      <section className="bsec" id="board">
         <div className="wrap bhead reveal">
-          <div className="eb">Exhibit A · five editions</div>
+          <div className="eb">Exhibit A</div>
           <h2 className="disp title">Five years of evidence.</h2>
-          <p className="sub">Every edition left a trail. Open a file to visit the old site and see what came before.</p>
+          <p className="sub">Every job left a trail. Follow the string from the first year to the target. Open any photo to see the full album.</p>
         </div>
-        <EvidenceBoard editions={siteConfig.editions} current={current} contactEmail={contactEmail} />
+        <EvidenceBoard editions={siteConfig.editions} />
         <div className="tear" aria-hidden="true" />
       </section>
 
-      <section className="anni">
+      <section className="anni" id="year5" style={{ background: "var(--sheet)" }}>
         <div className="wrap">
           <div className="sheet reveal">
             <span className="clip" aria-hidden="true" />
             <span className="five" aria-hidden="true">5</span>
-            <div className="eb">Case reopened</div>
+            <div className="eb">Re: the file we thought we closed</div>
             <h2 className="disp title">Five years. One more job.</h2>
-            <p className="sub">We started small and kept raising the stakes. Year five is the next chapter.</p>
-            <div className="stats" aria-label="MorganHacks at a glance">
-              <div className="row"><span className="cnt c1" aria-label="5" /><span>Years running</span></div>
-              <div className="row"><span className="cnt c2" aria-label="6" /><span>Tracks to crack</span></div>
-              <div className="row"><span className="cw">2 to 4</span><span>Hackers per crew</span></div>
-              <div className="row"><span className="cw">$0</span><span>Cost to attend</span></div>
+            <p className="sub" style={{ font: "400 17px/2 var(--type)" }}>We started small and kept raising the stakes. Year five is the biggest vault yet.</p>
+            <div className="stats">
+              <div className="row">Years running<i /><span className="cnt c1" /></div>
+              <div className="row">Tracks to crack<i /><span className="cnt c2" /></div>
+              <div className="row">Crew size<i /><span className="cw">2 to 4</span></div>
+              <div className="row">Prizes on the table<i /><span className="cw">Come and win</span></div>
             </div>
             <div className="big">Case<br />reopened</div>
           </div>
@@ -163,23 +160,22 @@ function EventHome() {
           <div className="reveal">
             <div className="eb">The briefing</div>
             <h2 className="disp title">Plan the score.</h2>
-            <p className="sub">A weekend to make something with your crew. The full schedule will be filed here when it is ready.</p>
           </div>
           <div className="cards">
             <article className="card reveal">
               <span className="tape" aria-hidden="true" />
               <h3>The plan</h3>
-              <p>Kickoff, build time, beginner-friendly workshops and demos in one weekend. Exact timings to come.</p>
+              <p>Kickoff, build and demos in one weekend. The full schedule gets filed here soon.</p>
             </article>
             <article className="card reveal">
               <span className="tape" aria-hidden="true" />
               <h3>The loot</h3>
-              <p>Build something worth showing off. Prize and judging details will be posted with the full briefing.</p>
+              <p>Come and win prizes. The full payout gets filed here soon.</p>
             </article>
             <article className="card reveal">
               <span className="tape" aria-hidden="true" />
               <h3>The crew</h3>
-              <p>Teams of 2 to 4. Bring your people or find a crew when you get here. First-timers are welcome.</p>
+              <p>Teams of 2 to 4. Bring your people or find a crew on the day.</p>
             </article>
           </div>
           <div className="tags" aria-label="Project tracks">
@@ -193,8 +189,8 @@ function EventHome() {
       <section className="sband">
         <div className="wrap reveal">
           <div>
-            <div className="eb">Investors wanted</div>
-            <h2 className="disp">Want to back the job?</h2>
+            <div className="eb" style={{ color: "#9fb0e0" }}>Investors wanted</div>
+            <h2 className="disp" style={{ color: "#fff", fontSize: "clamp(36px,4.6vw,64px)", margin: "6px 0 0" }}>Want to back the job?</h2>
           </div>
           <a className="btn p" href="/sponsors">See sponsor tiers</a>
         </div>
@@ -203,16 +199,16 @@ function EventHome() {
       <section className="join" id="join">
         <div className="wrap">
           <div className="eb">Your move</div>
-          <h2 className="disp title">Join the crew.</h2>
+          <h2 className="disp title" style={{ fontSize: "clamp(56px,9vw,130px)" }}>Join the crew.</h2>
           <div className="slip reveal">
             <div className="l">
-              <div className="eb">Hacker applications</div>
+              <div className="eb">Agent application</div>
               <h3>MorganHacks 2027</h3>
-              <p>Applications are not open yet. Email us if you want to hear when the briefing is ready.</p>
+              <p>Spots open soon. Sign on now and we&apos;ll send the briefing.</p>
             </div>
             <div className="r">
               <a className="btn p ping" href={`mailto:${contactEmail}?subject=MorganHacks%202027%20updates`}>Sign on</a>
-              <span className="eb">No. 2027-05</span>
+              <span className="eb" style={{ textAlign: "center" }}>No. 2027-05</span>
             </div>
           </div>
         </div>

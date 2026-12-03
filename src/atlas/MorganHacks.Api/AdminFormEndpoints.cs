@@ -47,6 +47,8 @@ public static class AdminFormEndpoints
              .RequirePermission(Permission.FormsManage);
         forms.MapPut("/{id:guid}/name", Rename)
              .RequirePermission(Permission.FormsManage);
+        forms.MapPut("/{id:guid}/alias", SaveAlias)
+             .RequirePermission(Permission.FormsManage);
         forms.MapDelete("/{id:guid}", Remove)
              .RequirePermission(Permission.FormsManage);
         forms.MapPut("/{id:guid}/draft", SaveDraft)
@@ -79,6 +81,8 @@ public static class AdminFormEndpoints
     public sealed record CreateFormRequest(string? Name, string? Kind);
 
     public sealed record RenameFormRequest(string? Name);
+
+    public sealed record FormAliasRequest(string? Alias);
 
     public sealed record SaveDraftRequest(IReadOnlyList<FormField>? Fields, FormTheme? Theme = null);
 
@@ -130,6 +134,7 @@ public static class AdminFormEndpoints
             {
                 id = form.Id,
                 code = form.Code,
+                alias = form.Alias,
                 name = form.Name,
                 kind = form.Kind,
                 closesAt = form.ClosesAt,
@@ -442,6 +447,40 @@ public static class AdminFormEndpoints
         return Results.Ok(new { id = saved.Id, name = saved.Name });
     }
 
+    private static async Task<IResult> SaveAlias(
+        Guid id,
+        FormAliasRequest? request,
+        HttpContext http,
+        IFormStore forms,
+        ILogger<FormAliasRequest> log,
+        CancellationToken ct)
+    {
+        var alias = FormAlias.Normalize(request?.Alias);
+        if (alias is not null && !FormAlias.Looks(alias))
+        {
+            return Results.BadRequest(new
+            {
+                error = "Use 2–40 letters, numbers or hyphens. Start with a letter and leave out reserved routes.",
+            });
+        }
+
+        Form? saved;
+        try
+        {
+            saved = await forms.SaveAliasAsync(id, alias, ct);
+        }
+        catch (Npgsql.PostgresException e) when (
+            e.SqlState == "23505" && e.ConstraintName == "forms_alias_unique")
+        {
+            return Results.Conflict(new { error = "That short link is already in use." });
+        }
+
+        if (saved is null) return Results.NotFound(new { error = "No such form." });
+
+        log.LogInformation("Form short link saved. {actor} {form}", http.PersonId(), id);
+        return Results.Ok(Describe(saved));
+    }
+
     private static async Task<IResult> Remove(
         Guid id, HttpContext http, IFormStore forms, ILogger<Form> log, CancellationToken ct)
     {
@@ -680,6 +719,7 @@ public static class AdminFormEndpoints
         id = form.Id,
         eventId = form.EventId,
         code = form.Code,
+        alias = form.Alias,
         name = form.Name,
         kind = form.Kind,
         closesAt = form.ClosesAt,

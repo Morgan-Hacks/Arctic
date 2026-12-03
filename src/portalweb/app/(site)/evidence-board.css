@@ -1,7 +1,15 @@
 /* Recreated from the user-provided MorganHacks 2027 evidence-board reference. */
 
+@font-face{font-family:'Bricolage Grotesque';src:url('/fonts/BricolageGrotesque-ExtraBold.woff2') format('woff2');font-style:normal;font-weight:800;font-display:swap}
+@font-face{font-family:'Instrument Sans';src:url('/fonts/InstrumentSans-Regular.woff2') format('woff2');font-style:normal;font-weight:400 700;font-display:swap}
+@font-face{font-family:'Permanent Marker';src:url('/fonts/PermanentMarker-Regular.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:'Special Elite';src:url('/fonts/SpecialElite-Regular.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+
+html:has(.event-site.ev),html:has(.event-site.ev) body{height:auto;overflow:visible;background:#e6eaf1}
+.event-site.ev::before,.event-site.ev::after{display:none}
+
 @property --n{syntax:'<integer>';initial-value:0;inherits:false}
-.ev{--ink:#0b1430;--felt:#14234f;--felt2:#0f1c40;--desk:#e6eaf1;--sheet:#fbfcfe;--line:#c9d1e2;--muted:#56628a;--tape:rgba(245,200,75,.88);--c:#d8283b;--text:var(--ink);--soft:var(--muted);--panel:var(--sheet);--gold:#d49a28;--laser:var(--c);--cyan:#278c80;--violet:#6557b8;--ease:cubic-bezier(.2,.8,.2,1);--display:var(--font-display),system-ui,sans-serif;--body:var(--font-body),system-ui,sans-serif;--type:var(--font-mono),monospace;--hand:var(--font-serif-display),cursive;background:var(--desk) radial-gradient(#c9d1e2 1px,transparent 1.5px) 0 0/22px 22px;color:var(--ink);font:400 16px/1.6 var(--body);overflow-x:clip;scroll-behavior:smooth}
+.ev{--ink:#0b1430;--felt:#14234f;--felt2:#0f1c40;--desk:#e6eaf1;--sheet:#fbfcfe;--line:#c9d1e2;--muted:#56628a;--tape:rgba(245,200,75,.88);--c:#d8283b;--text:var(--ink);--soft:var(--muted);--panel:var(--sheet);--gold:#d49a28;--laser:var(--c);--cyan:#278c80;--violet:#6557b8;--ease:cubic-bezier(.2,.8,.2,1);--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Instrument Sans',system-ui,sans-serif;--type:'Special Elite','Courier New',monospace;--hand:'Permanent Marker',cursive;background:var(--desk) radial-gradient(#c9d1e2 1px,transparent 1.5px) 0 0/22px 22px;color:var(--ink);font:400 16px/1.6 var(--body);overflow-x:clip;scroll-behavior:smooth}
 .ev *{box-sizing:border-box}.ev a{color:inherit;text-decoration:none}.ev a:focus-visible{outline:2px solid var(--c);outline-offset:3px}
 .ev .wrap{max-width:1240px;margin:0 auto;padding:0 32px}
 .ev .typ{font-family:var(--type)}

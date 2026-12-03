@@ -235,7 +235,7 @@ public static class MergeFields
     private static readonly (string Name, string Description, Func<Form, IConfiguration, string?> Value)[] Paper =
     [
         ("form.link", "The link somebody opens to fill the form in.",
-            (form, config) => $"{Origins.Forms(config)}/{form.Code}"),
+            (form, config) => $"{Origins.Forms(config)}/{form.Alias ?? form.Code}"),
 
         ("form.name", "The form's name, as the console spells it.",
             (form, _) => string.IsNullOrWhiteSpace(form.Name) ? null : form.Name),

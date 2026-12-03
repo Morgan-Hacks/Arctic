@@ -44,7 +44,7 @@ export function formShareOrigin(requestHeaders: Pick<Headers, "get">, configured
 
 export function formShareMetadata(form: PublicForm, origin: string): Metadata {
   const content = formShareContent(form);
-  const url = new URL(`/${encodeURIComponent(form.code)}`, origin);
+  const url = new URL(`/${encodeURIComponent(form.alias ?? form.code)}`, origin);
   const revision = createHash("sha256").update(JSON.stringify({
     layout: 4,
     content,

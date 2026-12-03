@@ -50,6 +50,8 @@ public interface IFormStore
 
     Task<Form?> RenameAsync(Guid formId, string name, CancellationToken ct = default);
 
+    Task<Form?> SaveAliasAsync(Guid formId, string? alias, CancellationToken ct = default);
+
     Task<bool> RemoveAsync(Guid formId, CancellationToken ct = default);
 
     /// <summary>The version applicants are currently being shown, if any.</summary>
