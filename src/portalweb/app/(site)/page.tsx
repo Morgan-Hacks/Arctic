@@ -71,21 +71,12 @@ function Holding() {
 }
 
 function EventHome() {
-  const tracks: ReadonlyArray<readonly [string, string]> = [
-    ["Lockpick", "Hardware"],
-    ["High Roller", "Entertainment"],
-    ["Robin Hood", "Social good"],
-    ["Blackout", "Cybersecurity"],
-    ["Mastermind", "Education"],
-    ["Pulse", "Healthcare"],
-  ];
-
   return (
     <Frame current="home">
       <section className="hero" id="top">
         <div className="wrap">
           <div className="copy">
-            <div className="eb rise d1">Case file no. 2027-05</div>
+            <div className="eb rise d1">April 2027 · date TBA</div>
             <h1 className="disp h1">
               <span>Take</span>
               <span className="w2">Five.<svg className="under" viewBox="0 0 400 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 18 C80 4 150 28 230 12 S360 20 396 8" pathLength="1" /></svg></span>
@@ -99,22 +90,15 @@ function EventHome() {
               <span className="tl" style={{ "--ch": "30ch", "--d": ".8s" } as React.CSSProperties}>
                 SUBJECT: Morgan State vault
               </span>
-              <span className="tl" style={{ "--ch": "22ch", "--d": "1.5s" } as React.CSSProperties}>
-                TARGET DATE: APRIL 2027
-              </span>
               <span className="tl" style={{ "--ch": "22ch", "--d": "2.1s" } as React.CSSProperties}>
                 LOCATION: MORGAN STATE
               </span>
               <span className="tl" style={{ "--ch": "18ch", "--d": "2.7s" } as React.CSSProperties}>
                 CREW SIZE: 2 to 4
               </span>
-              <span className="tl" style={{ "--ch": "19ch", "--d": "3.2s" } as React.CSSProperties}>
-                STATUS: RECRUITING
-              </span>
             </div>
 
             <div className="cta rise d3">
-              <a className="btn p" href="#join">Sign on to the crew</a>
               <a className="btn g" href="#board">Open the evidence</a>
             </div>
           </div>
@@ -148,40 +132,9 @@ function EventHome() {
               <div className="row">Years running<i /><span className="cnt c1" /></div>
               <div className="row">Tracks to crack<i /><span className="cnt c2" /></div>
               <div className="row">Crew size<i /><span className="cw">2 to 4</span></div>
-              <div className="row">Prizes on the table<i /><span className="cw">Come and win</span></div>
+              <div className="row">Prizes on the table<i /><span className="cw">TBA</span></div>
             </div>
             <div className="big">Case<br />reopened</div>
-          </div>
-        </div>
-      </section>
-
-      <section className="brief" id="briefing">
-        <div className="wrap">
-          <div className="reveal">
-            <div className="eb">The briefing</div>
-            <h2 className="disp title">Plan the score.</h2>
-          </div>
-          <div className="cards">
-            <article className="card reveal">
-              <span className="tape" aria-hidden="true" />
-              <h3>The plan</h3>
-              <p>Kickoff, build and demos in one weekend. The full schedule gets filed here soon.</p>
-            </article>
-            <article className="card reveal">
-              <span className="tape" aria-hidden="true" />
-              <h3>The loot</h3>
-              <p>Come and win prizes. The full payout gets filed here soon.</p>
-            </article>
-            <article className="card reveal">
-              <span className="tape" aria-hidden="true" />
-              <h3>The crew</h3>
-              <p>Teams of 2 to 4. Bring your people or find a crew on the day.</p>
-            </article>
-          </div>
-          <div className="tags" aria-label="Project tracks">
-            {tracks.map(([name, category]) => (
-              <span className="tag" key={name}><b>{name}</b><small>{category}</small></span>
-            ))}
           </div>
         </div>
       </section>
@@ -196,23 +149,6 @@ function EventHome() {
         </div>
       </section>
 
-      <section className="join" id="join">
-        <div className="wrap">
-          <div className="eb">Your move</div>
-          <h2 className="disp title" style={{ fontSize: "clamp(56px,9vw,130px)" }}>Join the crew.</h2>
-          <div className="slip reveal">
-            <div className="l">
-              <div className="eb">Agent application</div>
-              <h3>MorganHacks 2027</h3>
-              <p>Spots open soon. Sign on now and we&apos;ll send the briefing.</p>
-            </div>
-            <div className="r">
-              <a className="btn p ping" href={`mailto:${contactEmail}?subject=MorganHacks%202027%20updates`}>Sign on</a>
-              <span className="eb" style={{ textAlign: "center" }}>No. 2027-05</span>
-            </div>
-          </div>
-        </div>
-      </section>
     </Frame>
   );
 }

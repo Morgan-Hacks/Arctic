@@ -15,13 +15,10 @@ import { siteConfig } from "@/site.config";
 /** The pages, in the order the masthead lists them. */
 const NAV = [
   { id: "home", href: "/#board", label: "Evidence" },
-  { id: "editions", href: "/#year5", label: "Year five" },
-  { id: "briefing", href: "/#briefing", label: "Briefing" },
   { id: "sponsors", href: "/sponsors", label: "Sponsors" },
-  { id: "join", href: "/#join", label: "Sign on" },
 ] as const;
 
-export type NavId = (typeof NAV)[number]["id"];
+export type NavId = "home" | "editions" | "sponsors";
 
 /**
  * A line of type whose words arrive one after the next.
@@ -175,7 +172,15 @@ export function Frame({ current, children }: { current: NavId; children: React.R
 
       <footer className="foot">
         <div className="wrap">
-          <span>MorganHacks {siteConfig.year}, Morgan State University</span>
+          <span>MorganHacks {siteConfig.year}</span>
+          <nav className="foot__social" aria-label="MorganHacks on social media">
+            <a href={siteConfig.socials.instagram} target="_blank" rel="noopener noreferrer">
+              Instagram
+            </a>
+            <a href={siteConfig.socials.tiktok} target="_blank" rel="noopener noreferrer">
+              TikTok
+            </a>
+          </nav>
           <a href={`mailto:${siteConfig.contactEmail}`}>{siteConfig.contactEmail}</a>
         </div>
       </footer>
