@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MorganHacks 2027 | Coming soon</title>
+<meta name="description" content="MorganHacks 2027 is coming to Morgan State University in April 2027. Thirty-six hours, free to enter, first timers welcome. Pick up the phone to hear more.">
+<meta name="theme-color" content="#0b0907">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Reenie+Beanie&family=Rock+Salt&family=Courier+Prime:wght@400;700&family=Special+Elite&family=VT323&display=swap" rel="stylesheet">
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.className = 'boot';</script>
+<style>
+html,body{margin:0;background:#0b0907}
+a{color:#1b1814}a:hover{color:#000}
+
+/* ---- Texture hooks ---- */
+.tx-wall{background:#2a1d14 url(tex/wall.jpg) center/cover no-repeat}
+.tx-frame{border:11px solid transparent;background:url(tex/cork.jpg) center top/760px auto padding-box,url(tex/wood.jpg) center/cover border-box;box-shadow:inset 3px 6px 12px rgba(0,0,0,.6),inset 0 0 0 1px rgba(0,0,0,.5),calc(var(--sx) * 1.4) 16px 28px rgba(0,0,0,.7)}
+.tx-grain{background-image:url(tex/grain.jpg);background-size:cover;background-blend-mode:multiply}
+.tx-polaroid{background-image:url(tex/polaroid.jpg);background-size:100% 100%;background-blend-mode:multiply;aspect-ratio:900/1093}
+.tx-sticky{background-image:url(tex/sticky.jpg);background-size:100% 100%;background-blend-mode:multiply}
+/* Centre sheet: the paper and its shadow sit behind the text as pseudo-elements. A filter on the sheet
+   itself makes Chrome drop the sheet's text (drop-shadow + the masked headline). */
+.tx-sheet::before,.tx-sheet::after{content:"";position:absolute;inset:0;background:url(tex/sheet.webp) center/100% 100% no-repeat;pointer-events:none}
+.tx-sheet::before{z-index:-2;filter:brightness(0) blur(6px);opacity:.6;transform:translate(var(--sx),12px)}
+.tx-sheet::after{z-index:-1}
+.ink{-webkit-mask-image:url(tex/ink.png);mask-image:url(tex/ink.png);-webkit-mask-size:100% 100%;mask-size:100% 100%}
+
+/* ---- The room: one canvas, laid out for phones (440 wide, scrolls) or desktop (1600x1000, fills the screen) ---- */
+@property --sx{syntax:"<length>";inherits:true;initial-value:2px}
+.stage{position:relative;overflow:hidden}
+.room{position:absolute;left:0;top:0;transform-origin:0 0;font-family:'Special Elite','Courier New',monospace;color:#1b1814;animation:lean 3.4s ease-in-out infinite alternate}
+.room[data-mode=m]{width:440px;height:1460px;--cx:10px;--cy:1232px;--cw:225px;--px:236px;--py:1272px;--pw:172px}
+.room[data-mode=d]{width:1600px;height:1000px;--cx:120px;--cy:728px;--cw:340px;--px:1185px;--py:772px;--pw:290px}
+.room > .tx-wall{position:absolute;inset:0}
+.frame{position:absolute;box-sizing:border-box;z-index:1}
+.room[data-mode=m] .frame{left:8px;top:170px;width:424px;height:990px}
+.room[data-mode=d] .frame{left:230px;top:168px;width:1140px;height:690px}
+.cork{position:absolute;inset:0;overflow:hidden}
+.cork > *{position:absolute;box-sizing:border-box}
+.desk{position:absolute;left:0;right:0;bottom:0;z-index:2;filter:drop-shadow(0 -8px 14px rgba(0,0,0,.55))}
+.desk .top{position:absolute;left:-40%;right:-40%;background:radial-gradient(ellipse 22% 70% at 50% 45%,rgba(255,226,180,.28),rgba(255,226,180,0)),url(tex/desk.jpg) center/100% 100%;transform-origin:50% 100%}
+.desk .front{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(rgba(255,232,196,.35),rgba(255,232,196,0) 3px),linear-gradient(rgba(0,0,0,.3),rgba(0,0,0,.72)),url(tex/desk.jpg) center/1200px auto}
+.room[data-mode=m] .desk{height:300px}.room[data-mode=m] .desk .top{bottom:44px;height:470px;transform:perspective(900px) rotateX(57deg)}.room[data-mode=m] .desk .front{height:44px}
+.room[data-mode=d] .desk{height:140px}.room[data-mode=d] .desk .top{bottom:36px;height:230px;transform:perspective(900px) rotateX(63deg)}.room[data-mode=d] .desk .front{height:36px}
+
+/* Pins and string are drawn by the script from each item's data-pins, so they follow either layout. */
+.string{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:40}
+.pin{position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;z-index:41;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#ff9a8a,#c0271c 45%,#5e0e08);box-shadow:calc(var(--sx) * .35) 3px 3px rgba(0,0,0,.55)}
+.pin.dark{background:radial-gradient(circle at 35% 30%,#9aa0a6,#2b2e31 50%,#0b0c0d)}
+
+/* Decorative clutter: real photos, under the facts, never read out. */
+.print{background:#efeadf;padding:7px 7px 20px;box-shadow:var(--sx) 7px 12px rgba(0,0,0,.5)}
+.print img,.scrap{display:block;width:100%;height:auto}
+.scrap{box-shadow:var(--sx) 7px 12px rgba(0,0,0,.5)}
+
+/* ---- Lamp: swings from a point above the page; its cone and pool swing with it, shadows lean away ---- */
+@keyframes swing{from{transform:rotate(6deg)}to{transform:rotate(-6deg)}}
+@keyframes lean{from{--sx:9px}to{--sx:-5px}}
+.lamp,.cone,.pool{position:absolute;pointer-events:none;animation:swing 3.4s ease-in-out infinite alternate}
+.lamp{z-index:62}
+/* Opening: the room is black, the computer boots, then the lamp catches. */
+.black{display:none;position:absolute;inset:-3000px;z-index:62;background:#000}
+.boot .black{display:block}.boot.lit .black{animation:catch .9s linear forwards}
+@keyframes catch{0%{opacity:1}8%{opacity:.25}14%{opacity:1}30%{opacity:1}36%{opacity:.4}44%{opacity:.95}62%{opacity:.9}100%{opacity:0}}
+.boot-m{display:none}
+/* Opening 1, "lights on": no boot text; the string runs across the board once the lamp has caught. */
+.lights.lit .ly:not(.fleck) path{stroke-dasharray:1;animation:thread .45s var(--at) ease-out both}
+.lights.lit .fleck path{animation:fleck .3s calc(var(--at) + .3s) both}   /* this layer's own dashes are its texture, so it fades in behind the thread */
+@keyframes thread{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fleck{from{opacity:0}}
+[data-id=sheet] h1 span{display:inline-block}
+[data-id=sheet] h1.swell span{animation:swell 3.6s calc(var(--n) * 70ms) ease-in-out infinite}   /* the wave passes, rests, passes again */
+@keyframes swell{7%{scale:1.22}14%,100%{scale:1}}
+.lights .boot-m{visibility:hidden}
+.foot,.mlh{transition:opacity .6s}.boot:not(.lit) .foot,.boot:not(.lit) .mlh{opacity:0}
+@media (max-width:899px){.boot:not(.lit) .boot-m{display:block;position:fixed;z-index:80;left:50%;top:42%;translate:-50% -50%;width:15em;white-space:pre;font:22px/1.25 'VT323',monospace;color:#7dffa0;text-shadow:0 0 8px rgba(125,255,160,.7);pointer-events:none}}
+/* the beam is a soft-edged wedge fanned from the bulb; no clip, blur or blend, so there is no box to show */
+.cone{z-index:61;-webkit-mask-image:radial-gradient(ellipse 100% 100% at 50% 0,#000 0,rgba(0,0,0,.45) 50%,transparent 100%);mask-image:radial-gradient(ellipse 100% 100% at 50% 0,#000 0,rgba(0,0,0,.45) 50%,transparent 100%)}
+.pool{z-index:61;mix-blend-mode:screen}
+.dark{z-index:60;position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply}
+.room[data-mode=m] .lamp{left:155px;top:-10px;width:130px;transform-origin:50% -250px}
+.room[data-mode=m] .cone{opacity:.6;left:-80px;top:138px;width:600px;height:1100px;transform-origin:50% -398px;background:conic-gradient(from 164deg at 50% -150px,rgba(255,226,175,0) 0deg,rgba(255,226,175,.42) 3deg,rgba(255,226,175,.42) 29deg,rgba(255,226,175,0) 32deg)}
+.room[data-mode=m] .pool{left:-280px;top:0;width:1000px;height:1300px;transform-origin:50% -260px;
+  background:radial-gradient(ellipse 60px 14px at 50% 143px,rgba(255,240,205,.9),transparent),radial-gradient(ellipse 240px 420px at 50% 400px,rgba(255,214,160,.40),rgba(255,190,120,.14) 50%,transparent 78%)}
+.room[data-mode=m] .dark{background:radial-gradient(ellipse 110% 11% at 50% 90%,rgba(150,136,120,.9),transparent),radial-gradient(ellipse 120% 60% at 50% 26%,#b8ad9f 0,#7a6f63 45%,#2e2823 85%,#1d1814 100%)}
+.room[data-mode=d] .lamp{left:715px;top:-40px;width:170px;transform-origin:50% -360px}
+.room[data-mode=d] .cone{left:280px;top:172px;width:1040px;height:828px;transform-origin:50% -572px;background:conic-gradient(from 151deg at 50% -140px,rgba(255,226,175,0) 0deg,rgba(255,226,175,.42) 4deg,rgba(255,226,175,.42) 54deg,rgba(255,226,175,0) 58deg)}
+.room[data-mode=d] .pool{left:0;top:0;width:1600px;height:1000px;transform-origin:50% -400px;
+  background:radial-gradient(ellipse 80px 18px at 50% 160px,rgba(255,240,205,.9),transparent),radial-gradient(ellipse 560px 430px at 50% 470px,rgba(255,214,160,.36),rgba(255,190,120,.12) 55%,transparent 80%)}
+.room[data-mode=d] .dark{background:radial-gradient(ellipse 85% 17% at 50% 91%,rgba(176,160,142,.95),transparent),radial-gradient(ellipse 58% 70% at 50% 46%,#c4b8aa 0,#857a6e 45%,#3a332d 78%,#141110 100%)}
+
+/* ---- Desk props: an old computer and a bell phone. Photos sit under the room's darkness; their screen,
+   glow and buttons sit above it so they read as light sources. ---- */
+.computer,.phone-prop{position:absolute;z-index:3;pointer-events:none}
+.computer{left:var(--cx);top:var(--cy);width:var(--cw)}
+.phone-prop{left:var(--px);top:var(--py);width:var(--pw)}
+.computer img,.phone-prop img{display:block;width:100%;height:auto}
+.phone-prop .hs{position:absolute;inset:0;clip-path:polygon(33% 11%,94% 11%,94% 44%,75% 44%,73% 27%,52% 27%,51% 22%,49% 27%,49% 44%,33% 44%);transform-origin:62% 30%}
+.ringing .phone-prop{animation:rattle 4.4s infinite}
+.ringing .phone-prop .hs{animation:handset 4.4s infinite}
+@keyframes rattle{0%{transform:rotate(0.6deg) translateY(0px)}1.5%{transform:rotate(-0.6deg) translateY(0px)}3.0%{transform:rotate(0.6deg) translateY(0px)}4.5%{transform:rotate(-0.6deg) translateY(0px)}6.0%{transform:rotate(0.6deg) translateY(0px)}7.5%{transform:rotate(-0.6deg) translateY(0px)}9.0%{transform:rotate(0.6deg) translateY(0px)}10.5%{transform:rotate(-0.6deg) translateY(0px)}12.0%{transform:rotate(0.6deg) translateY(0px)}13.5%{transform:rotate(-0.6deg) translateY(0px)}15.0%{transform:rotate(0.6deg) translateY(0px)}16.5%{transform:rotate(-0.6deg) translateY(0px)}18.0%{transform:rotate(0.6deg) translateY(0px)}19.5%{transform:rotate(-0.6deg) translateY(0px)}21.0%{transform:rotate(0.6deg) translateY(0px)}22.5%{transform:rotate(-0.6deg) translateY(0px)}24.0%{transform:rotate(0.6deg) translateY(0px)}25.5%{transform:rotate(-0.6deg) translateY(0px)}27%{transform:none}41%{transform:rotate(0.6deg) translateY(0px)}42.5%{transform:rotate(-0.6deg) translateY(0px)}44.0%{transform:rotate(0.6deg) translateY(0px)}45.5%{transform:rotate(-0.6deg) translateY(0px)}47.0%{transform:rotate(0.6deg) translateY(0px)}48.5%{transform:rotate(-0.6deg) translateY(0px)}50.0%{transform:rotate(0.6deg) translateY(0px)}51.5%{transform:rotate(-0.6deg) translateY(0px)}53.0%{transform:rotate(0.6deg) translateY(0px)}54.5%{transform:rotate(-0.6deg) translateY(0px)}56.0%{transform:rotate(0.6deg) translateY(0px)}57.5%{transform:rotate(-0.6deg) translateY(0px)}59.0%{transform:rotate(0.6deg) translateY(0px)}60.5%{transform:rotate(-0.6deg) translateY(0px)}62.0%{transform:rotate(0.6deg) translateY(0px)}63.5%{transform:rotate(-0.6deg) translateY(0px)}65.0%{transform:rotate(0.6deg) translateY(0px)}66.5%{transform:rotate(-0.6deg) translateY(0px)}68%{transform:none}100%{transform:none}}@keyframes handset{0%{transform:rotate(3deg) translateY(-2px)}1.5%{transform:rotate(-3deg) translateY(0px)}3.0%{transform:rotate(3deg) translateY(-2px)}4.5%{transform:rotate(-3deg) translateY(0px)}6.0%{transform:rotate(3deg) translateY(-2px)}7.5%{transform:rotate(-3deg) translateY(0px)}9.0%{transform:rotate(3deg) translateY(-2px)}10.5%{transform:rotate(-3deg) translateY(0px)}12.0%{transform:rotate(3deg) translateY(-2px)}13.5%{transform:rotate(-3deg) translateY(0px)}15.0%{transform:rotate(3deg) translateY(-2px)}16.5%{transform:rotate(-3deg) translateY(0px)}18.0%{transform:rotate(3deg) translateY(-2px)}19.5%{transform:rotate(-3deg) translateY(0px)}21.0%{transform:rotate(3deg) translateY(-2px)}22.5%{transform:rotate(-3deg) translateY(0px)}24.0%{transform:rotate(3deg) translateY(-2px)}25.5%{transform:rotate(-3deg) translateY(0px)}27%{transform:none}41%{transform:rotate(3deg) translateY(-2px)}42.5%{transform:rotate(-3deg) translateY(0px)}44.0%{transform:rotate(3deg) translateY(-2px)}45.5%{transform:rotate(-3deg) translateY(0px)}47.0%{transform:rotate(3deg) translateY(-2px)}48.5%{transform:rotate(-3deg) translateY(0px)}50.0%{transform:rotate(3deg) translateY(-2px)}51.5%{transform:rotate(-3deg) translateY(0px)}53.0%{transform:rotate(3deg) translateY(-2px)}54.5%{transform:rotate(-3deg) translateY(0px)}56.0%{transform:rotate(3deg) translateY(-2px)}57.5%{transform:rotate(-3deg) translateY(0px)}59.0%{transform:rotate(3deg) translateY(-2px)}60.5%{transform:rotate(-3deg) translateY(0px)}62.0%{transform:rotate(3deg) translateY(-2px)}63.5%{transform:rotate(-3deg) translateY(0px)}65.0%{transform:rotate(3deg) translateY(-2px)}66.5%{transform:rotate(-3deg) translateY(0px)}68%{transform:none}100%{transform:none}}@keyframes waves{0%,27%{opacity:1}30%,41%{opacity:0}44%,68%{opacity:1}71%,100%{opacity:0}}
+.crt{position:absolute;z-index:63;left:calc(var(--cx) + var(--cw) * .075);top:calc(var(--cy) + var(--cw) * .055);width:calc(var(--cw) * .364);height:calc(var(--cw) * .261);
+  border-radius:9% / 12%;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#0f2a17,#04100a 75%);box-shadow:inset 0 0 calc(var(--cw) * .03) #000;
+  font:calc(var(--cw) * .031) / 1.15 'VT323',monospace;color:#7dffa0;text-shadow:0 0 3px rgba(80,255,140,.8);padding:calc(var(--cw) * .014) calc(var(--cw) * .02);box-sizing:border-box;white-space:pre;animation:flick 6s infinite}
+.crt::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(rgba(0,0,0,.35) 0 1px,transparent 1px 3px);pointer-events:none}
+.crt::after{content:"";position:absolute;left:0;right:0;height:30%;background:linear-gradient(transparent,rgba(125,255,160,.09),transparent);animation:roll 4.5s linear infinite;pointer-events:none}
+.crt.glitch{color:#c9ffd6;text-shadow:-2px 0 rgba(255,40,80,.8),2px 0 rgba(40,200,255,.8);transform:translateX(2%) skewX(-6deg)}
+@keyframes roll{from{top:-30%}to{top:100%}}
+@keyframes flick{0%,96%,100%{opacity:1}97%{opacity:.75}98%{opacity:.95}}
+.glow{position:absolute;z-index:61;pointer-events:none;mix-blend-mode:screen;border-radius:50%;
+  left:calc(var(--cx) + var(--cw) * .257 - var(--cw) * .9);top:calc(var(--cy) + var(--cw) * .185 - var(--cw) * .6);width:calc(var(--cw) * 1.8);height:calc(var(--cw) * 1.2);
+  background:radial-gradient(closest-side,rgba(90,255,150,.20),rgba(90,255,150,.06) 55%,transparent);animation:flick 6s infinite}
+.hit{position:absolute;z-index:64;background:none;border:0;padding:0;cursor:pointer;border-radius:10px}
+.hit:focus-visible{outline:2px solid #f47b20;outline-offset:4px}
+.hit-crt{left:var(--cx);top:var(--cy);width:var(--cw);height:calc(var(--cw) * .67)}
+.hit-phone{left:var(--px);top:var(--py);width:var(--pw);height:calc(var(--pw) * .62)}
+.waves{position:absolute;left:var(--px);top:var(--py);width:var(--pw);height:calc(var(--pw) * .6);z-index:64;pointer-events:none;opacity:0}
+.ringing .waves{animation:waves 4.4s infinite}
+.waves i{position:absolute;top:2%;width:16%;height:30%;border:2px solid rgba(255,236,200,.75);border-radius:50%;filter:drop-shadow(0 0 4px rgba(255,220,160,.9))}
+.waves i:nth-child(1){left:20%;border-color:transparent transparent transparent rgba(255,236,200,.75)}
+.waves i:nth-child(2){left:12%;height:44%;top:-5%;border-color:transparent transparent transparent rgba(255,236,200,.45)}
+.waves i:nth-child(3){right:-4%;border-color:transparent rgba(255,236,200,.75) transparent transparent}
+.waves i:nth-child(4){right:-12%;height:44%;top:-5%;border-color:transparent rgba(255,236,200,.45) transparent transparent}
+
+/* ---- The call and the terminal open as dialogs over the room ---- */
+dialog{border:0;padding:0;background:none;max-width:94vw;color:#1b1814}
+dialog::backdrop{background:rgba(4,3,2,.78)}
+.wiretap{width:min(560px,94vw);box-sizing:border-box;padding:26px 26px 22px;background-color:#ece5d3;font:14px/1.6 'Courier Prime',monospace;box-shadow:0 20px 50px rgba(0,0,0,.7)}
+.wiretap header{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.16em;border-bottom:2px solid #1b1814;padding-bottom:6px;margin-bottom:12px}
+.wiretap p{margin:0 0 8px}.wiretap b{letter-spacing:.06em}
+.wiretap .end{text-align:center;letter-spacing:.2em;font-size:12px;color:#6a5f52;margin-top:14px}
+.wiretap .acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.wiretap button,.wiretap a.go{font:inherit;min-height:44px;box-sizing:border-box}
+.wiretap button,.wiretap a.go{flex:1;text-align:center;text-decoration:none;color:#1b1814;display:grid;place-items:center;border:1.5px solid #1b1814;background:transparent;cursor:pointer;letter-spacing:.1em;text-transform:uppercase;padding:8px 12px}
+.wiretap .go{background:#f47b20;border-color:#f47b20;font-family:'Anton',Impact,sans-serif;font-size:18px;letter-spacing:.06em}
+.wiretap :focus-visible{outline:2px solid #a3231b;outline-offset:3px}
+.term{width:min(680px,94vw);height:min(440px,70vh);box-sizing:border-box;padding:28px 30px;border-radius:26px / 30px;background:radial-gradient(ellipse at 50% 45%,#0f2a17,#020805 80%);
+  box-shadow:0 0 0 14px #d8cfa3,0 0 0 16px #8f8763,0 24px 60px rgba(0,0,0,.8),inset 0 0 50px #000;color:#7dffa0;text-shadow:0 0 4px rgba(80,255,140,.7);font:21px/1.25 'VT323',monospace;overflow:hidden;position:relative;display:flex}
+.term .scroll{flex:1;overflow:auto}
+#terminal{padding:18px;overflow:visible}
+.term::before{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(rgba(0,0,0,.28) 0 1px,transparent 1px 3px);pointer-events:none}
+.term pre{margin:0;font:inherit;white-space:pre-wrap}
+.term form{display:flex;gap:.5ch}.term input{flex:1;background:none;border:0;color:inherit;font:inherit;text-shadow:inherit;caret-color:#7dffa0;outline:none}
+.term .x{position:absolute;z-index:1;top:4px;right:10px;background:none;border:0;color:#7dffa0;font:inherit;cursor:pointer;min-width:44px;min-height:44px}
+@media (prefers-reduced-motion:reduce){.room,.lamp,.cone,.pool,.crt,.crt::after,.glow,.ringing .phone-prop,.ringing .phone-prop .hs{animation:none}.ringing .waves{animation:none;opacity:1}}
+.wm{display:flex;align-items:center;gap:6px;font:400 16px/1 'Anton',Impact,sans-serif;letter-spacing:.03em;color:#071a2b;white-space:nowrap}
+.wm b{color:#d9600b;font-weight:400}
+.wm .mk{width:21px;height:21px;display:flex;align-items:center;justify-content:center;border:2px solid #d9600b;font-size:12px;letter-spacing:0}
+</style>
+<style>
+/* MLH ask for their badge hotlinked and pinned to a top corner */
+.mlh{position:absolute;top:0;right:4%;z-index:70;width:clamp(52px,6vw,80px)}.mlh img{display:block;width:100%;height:auto}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:70;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 18px;padding:4px 12px;font:13px/1.4 'Special Elite','Courier New',monospace;color:#b9ad9c;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+@media (max-width:899px){.foot{position:static;background:#0b0907;padding:14px 12px 20px}}
+.foot a,.foot button{display:inline-block;color:#e9dfcd;padding:13px 2px}   /* 44px tall: a thumb-sized target */.foot button{font:inherit;background:none;border:0;cursor:pointer;text-decoration:underline}.foot a:hover{color:#fff}
+.foot a:focus-visible,.foot button:focus-visible,.mlh:focus-visible,.call-btn:focus-visible{outline:2px solid #f47b20;outline-offset:3px}
+.fallback{font:16px/1.6 'Courier Prime',monospace;color:#ece5d3;padding:24px;max-width:40em;margin:auto}.fallback a{color:#f47b20}
+</style>
+</head>
+<body>
+<noscript><style>.stage{display:none}</style><div class="fallback"><h1>MorganHacks 2027 is coming soon</h1><p>April 2027 at Morgan State University. Thirty-six hours. Free to enter. First timers welcome.</p><p>To hear when applications open, write to <a href="mailto:info@morganhacks.com">info@morganhacks.com</a>.</p></div></noscript>
+<div class="stage" role="main">
+<a class="mlh" href="https://mlh.io/na?utm_source=na-hackathon&utm_medium=TrustBadge&utm_campaign=2027-season&utm_content=white" target="_blank" rel="noopener noreferrer"><img src="https://s3.amazonaws.com/logged-assets/trust-badge/2027/mlh-trust-badge-2027-white.svg" alt="Major League Hacking 2027 Hackathon Season" width="80" height="139"></a>
+<div class="room" data-mode="m">
+<div class="tx-wall"></div>
+<div class="frame tx-frame"><div class="cork"
+  data-s-m="crew.top-memo.tl memo.tr-cal.top crew.br-sheet.tl yellow.top-sheet.tl cal.bl-sheet.tr sheet.tr-pink.top sheet.bl-bill.top bill.top-wanted.tl sheet.br-wanted.tl wanted.br-prize.top prize.top-green.top"
+  data-s-d="crew.top-memo.tl crew.br-sheet.tl memo.br-sheet.tl yellow.top-sheet.bl bill.top-yellow.top cal.top-pink.top cal.bl-sheet.tr pink.top-pages.top sheet.tr-wanted.tl sheet.br-wanted.br wanted.br-prize.top prize.top-green.top green.top-sheet.br mapA.tr-crew.top print1.top-sheet.bl print1.top-bill.top print3.top-green.top mapB.tl-prize.top print2.top-cal.top memo.tr-print2.top">
+
+<!-- decor: under everything -->
+<img class="scrap" data-d="20,-10,-3" data-m="250,-30,4" data-id="mapA" data-pins="tr:400,14" style="width:420px;z-index:1" src="tex/mapA.jpg" alt="" aria-hidden="true">
+<img class="scrap" data-d="830,470,4" data-id="mapB" data-pins="tl:16,14" style="width:250px;z-index:1" src="tex/mapB.jpg" alt="" aria-hidden="true">
+<img class="scrap" data-d="960,170,-4" data-id="pages" data-pins="top:90,10" style="width:150px;z-index:2" src="tex/pages.jpg" alt="" aria-hidden="true">
+<div class="print tx-grain" data-d="250,470,4" data-id="print1" data-pins="top:82,7" style="width:175px;z-index:2" aria-hidden="true"><img src="tex/campus.jpg" alt=""></div>
+<div class="print tx-grain" data-d="640,10,-3" data-id="print2" data-pins="top:62,7" style="width:124px;z-index:2" aria-hidden="true"><img src="tex/print2.jpg" alt=""></div>
+<div class="print tx-grain" data-d="690,470,-5" data-id="print3" data-pins="top:60,7" style="width:120px;z-index:2" aria-hidden="true"><img src="tex/print3.jpg" alt=""></div>
+
+<!-- facts -->
+<div class="tx-sheet" data-m="56,216,-2.5" data-d="409,76,-3" data-id="sheet" data-pins="tl:15,15 tr:285,15 bl:15,416 br:285,416"
+  style="width: 300px; padding: 30px 24px 26px; z-index: 10; display: flex; flex-direction: column; gap: 12px">
+<div style="font-size: 11px; letter-spacing: .2em; display: flex; justify-content: space-between"><span class="wm"><span class="mk" aria-hidden="true">M<b>H</b></span><span>MORGAN<b>HACKS</b></span></span><span style="white-space: nowrap; align-self: center">CASE NO. 2027</span></div>
+<h1 class="ink" style="margin: 0; font-family: 'Anton', Impact, sans-serif; font-weight: 400; font-size: 70px; line-height: .92; text-transform: uppercase">Coming soon</h1>
+<div style="background: #1b1814; color: #ece5d3; font-size: 13px; letter-spacing: .16em; padding: 6px 10px; text-align: center">THE JOB IS ON</div>
+<div style="font-size: 13px; line-height: 1.6; border: 1.5px solid #1b1814; padding: 10px 12px">
+<div><b>WHEN</b> &nbsp;April 2027</div>
+<div><b>WHERE</b> Morgan State</div>
+<div><b>CLOCK</b> 36 hours</div>
+</div>
+<button type="button" class="call-btn" style="display: block; width: 100%; border: 0; cursor: pointer; text-align: center; background: #f47b20; color: #1b1814; font-family: 'Anton', Impact, sans-serif; font-size: 20px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; padding: 12px 10px; min-height: 44px; box-sizing: border-box">Get the call</button>
+<div style="font-size: 11px; text-align: center; color: #4a4238">Pick up the phone. It's for you.</div>
+</div>
+
+<div class="tx-grain" data-m="3,23,-6" data-d="70,60,-6" data-id="crew" data-pins="top:82,8 br:152,128"
+  style="width: 164px; padding: 9px 8px 0 9px; background-color: #f4efe2; box-shadow: var(--sx) 8px 14px rgba(0,0,0,.45); z-index: 6">
+<img src="tex/crew.jpg" alt="Last year's MorganHacks organizers posing together outside a campus building" width="450" height="300" style="display: block; width: 100%; height: auto">
+<div style="font-family: 'Rock Salt', cursive; font-size: 11.5px; line-height: 1.5; margin-top: 7px; rotate: -2deg; color: #8e1f18">the 2026 crew</div>
+</div>
+
+<div class="tx-grain" data-m="157,13,2" data-d="240,150,3" data-id="memo" data-pins="tl:8,8 tr:116,8 br:110,114"
+  style="width: 124px; padding: 12px 10px; background-color: #e9e2d0; box-shadow: var(--sx) 8px 14px rgba(0,0,0,.45); z-index: 6; font-family: 'Courier Prime', monospace; font-size: 11px; line-height: 1.7">
+<div style="font-weight: 700; letter-spacing: .12em; border-bottom: 2px solid #1b1814; margin-bottom: 4px">MEMO</div>
+<div>DATE: APR <span style="background: #1b1814; color: #1b1814">00</span></div>
+<div>SITE: <span style="background: #1b1814; color: #1b1814">XXXXXX</span></div>
+<div>PRIZE: $<span style="background: #1b1814; color: #1b1814">0,000</span></div>
+<div>BACKERS: <span style="background: #1b1814; color: #1b1814">XXX</span></div>
+</div>
+
+<div class="tx-grain" data-m="285,41,5" data-d="790,40,5" data-id="cal" data-pins="top:59,5 bl:14,122"
+  style="width: 118px; background-color: #f4efe2; box-shadow: var(--sx) 8px 14px rgba(0,0,0,.45); z-index: 6; text-align: center">
+<div style="background: #a3231b; color: #fff; font-family: 'Anton', Impact, sans-serif; font-size: 16px; letter-spacing: .08em; padding: 5px 0">APRIL 2027</div>
+<div style="position: relative; padding: 8px 0 12px">
+<div style="font-family: 'Anton', Impact, sans-serif; font-size: 58px; line-height: 1">??</div>
+<div aria-hidden="true" style="position: absolute; left: 22px; top: 8px; width: 74px; height: 62px; border: 3px solid #b3261e; border-radius: 50%; transform: rotate(-8deg)"></div>
+<div style="font-family: 'Rock Salt', cursive; font-size: 10.5px; color: #8e1f18; line-height: 1.4; rotate: -3deg">keep it clear</div>
+</div>
+</div>
+
+<div class="tx-sticky" data-m="3,283,-7" data-d="210,405,-7" data-id="yellow" data-pins="top:42,7"
+  style="width: 84px; height: 84px; padding: 22px 4px 4px; background-color: #f3d96b; box-shadow: calc(var(--sx) * .7) 6px 10px rgba(0,0,0,.4); z-index: 12; font-family: 'Reenie Beanie', cursive; font-size: 26px; line-height: .84; text-align: center">crews of 2 to 4</div>
+
+<div class="tx-sticky" data-m="306,516,6" data-d="960,40,6" data-id="pink" data-pins="top:44,7"
+  style="width: 88px; height: 88px; padding: 12px 8px 6px; background-color: #f6b6a0; box-shadow: calc(var(--sx) * .7) 6px 10px rgba(0,0,0,.4); z-index: 12; font-family: 'Reenie Beanie', cursive; font-size: 26px; line-height: .84; text-align: center">first timers welcome</div>
+
+<div class="tx-grain" data-m="5,677,-4" data-d="30,255,-4" data-id="bill" data-pins="top:75,7"
+  style="width: 150px; padding: 14px 12px 16px; background-color: #f7f4ec; box-shadow: var(--sx) 8px 14px rgba(0,0,0,.45); z-index: 6; font-family: 'Courier Prime', monospace; font-size: 12px; line-height: 1.6">
+<div style="text-align: center; font-weight: 700; letter-spacing: .1em">YOUR BILL</div>
+<div style="border-top: 1.5px dashed #1b1814; margin: 4px 0"></div>
+<div style="display: flex; justify-content: space-between"><span>Entry</span><span>$0.00</span></div>
+<div style="display: flex; justify-content: space-between"><span>Meals</span><span>$0.00</span></div>
+<div style="display: flex; justify-content: space-between"><span>Swag</span><span>$0.00</span></div>
+<div style="display: flex; justify-content: space-between"><span>Mentors</span><span>$0.00</span></div>
+<div style="border-top: 1.5px dashed #1b1814; margin: 4px 0"></div>
+<div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 14px"><span>TOTAL</span><span>$0.00</span></div>
+<div style="font-family: 'Rock Salt', cursive; font-size: 12px; color: #8e1f18; text-align: center; margin-top: 6px; rotate: -3deg">it's free</div>
+</div>
+
+<div class="tx-grain" data-m="173,697,3" data-d="770,300,3" data-id="wanted" data-pins="tl:9,8 br:217,88"
+  style="width: 226px; padding: 12px 14px; background-color: #d9c9a3; box-shadow: var(--sx) 8px 14px rgba(0,0,0,.45); z-index: 6; text-align: center">
+<div style="font-family: 'Anton', Impact, sans-serif; font-size: 34px; line-height: 1; letter-spacing: .06em">WANTED</div>
+<div style="font-size: 13px; line-height: 1.35; margin-top: 4px">Coders, designers, talkers and anyone with a plan</div>
+</div>
+
+<div class="tx-polaroid" data-m="257,803,6" data-d="940,420,6" data-id="prize" data-pins="top:66,8"
+  style="width: 132px; padding: 8px 7px 0 8px; background-color: #f4efe2; box-shadow: var(--sx) 8px 14px rgba(0,0,0,.45); z-index: 6">
+<div style="width: 100%; aspect-ratio: 786 / 808; background: #4a443c; display: flex; align-items: center; justify-content: center; font-family: 'Anton', Impact, sans-serif; font-size: 72px; color: #e8493f">?</div>
+<div style="font-family: 'Rock Salt', cursive; font-size: 11.5px; line-height: 1.5; margin-top: 7px; rotate: -2deg; color: #8e1f18">the prize</div>
+</div>
+
+<div class="tx-sticky" data-m="153,841,-5" data-d="800,520,-5" data-id="green" data-pins="top:46,7"
+  style="width: 92px; height: 92px; padding: 16px 4px 4px; background-color: #bfe0c4; box-shadow: calc(var(--sx) * .7) 6px 10px rgba(0,0,0,.4); z-index: 12; font-family: 'Reenie Beanie', cursive; font-size: 23px; line-height: .9; text-align: center">the vault opens in&nbsp;January</div>
+
+<svg class="string" aria-hidden="true"><defs><filter id="yarn-blur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.3"></feGaussianBlur></filter></defs>
+<g fill="none" stroke-linecap="round">
+<g class="ly" stroke="#000" stroke-opacity=".42" stroke-width="2.2" filter="url(#yarn-blur)" style="transform: translate(calc(var(--sx) * 1.3), 7px)"></g>
+<g class="ly" stroke="#86170f" stroke-width="2.2"></g>
+<g class="ly" stroke="#c8392c" stroke-width="1.3"></g>
+<g class="ly fleck" stroke="#ef7a68" stroke-opacity=".7" stroke-width=".8" stroke-dasharray="1.4 2.3"></g>
+</g></svg>
+<div class="pins" aria-hidden="true"></div>
+</div></div>
+<div class="desk" aria-hidden="true"><div class="top"></div><div class="front"></div></div>
+<div class="computer" aria-hidden="true"><img src="tex/computer.png" alt=""></div>
+<div class="phone-prop" aria-hidden="true"><img src="tex/phone.png" alt=""><img class="hs" src="tex/phone.png" alt=""></div>
+<div class="dark" aria-hidden="true"></div>
+<div class="pool" aria-hidden="true"></div>
+<div class="cone" aria-hidden="true"></div>
+<img class="lamp" src="tex/lamp.png" alt="" aria-hidden="true">
+<div class="black" aria-hidden="true"></div>
+<div class="glow" aria-hidden="true"></div>
+<div class="crt" aria-hidden="true"></div>
+<div class="waves" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<button type="button" class="hit hit-crt" aria-label="Old computer. Use the terminal."></button>
+<button type="button" class="hit hit-phone" aria-label="Old telephone. Pick it up."></button>
+</div>
+</div>
+<div class="boot-m" aria-hidden="true"></div>
+<footer class="foot"><span>Questions? <a href="mailto:info@morganhacks.com">info@morganhacks.com</a></span><a href="https://www.instagram.com/morgan.hacks" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.linkedin.com/company/morganhacks" target="_blank" rel="noopener noreferrer">LinkedIn</a><a href="https://www.tiktok.com/@morganhacks2026" target="_blank" rel="noopener noreferrer">TikTok</a><button type="button" id="snd" aria-pressed="true">Sound on</button></footer>
+
+<dialog id="call" aria-label="Incoming call">
+<div class="wiretap tx-grain">
+<header><span>WIRETAP / LINE 1</span><span id="clock">00:00</span></header>
+<div id="lines" aria-live="polite"></div>
+<div class="acts" id="acts"></div>
+</div>
+</dialog>
+
+<dialog id="terminal" aria-label="Old computer terminal">
+<div class="term"><button type="button" class="x" aria-label="Close the terminal">[x]</button>
+<div class="scroll"><pre id="out" aria-live="polite"></pre>
+<form id="cmd"><label for="cin" id="ps">crew@mh27:~$</label><input id="cin" autocomplete="off" autocapitalize="off" spellcheck="false"></form></div>
+</div>
+</dialog>
+<script>
+// Lays the room out for phone (m) or desktop (d), scales it to the screen,
+// then pins every item and strings the pins from data-pins / data-s-*.
+const room = document.querySelector('.room'), stage = room.parentElement, cork = room.querySelector('.cork');
+function layout() {
+  const m = innerWidth >= 900 ? 'd' : 'm';
+  room.dataset.mode = m;
+  const [W, H] = m === 'd' ? [1600, 1000] : [440, 1460];
+  // desktop: cover the screen, but never so far that the board (1140x690 + margin) is cropped
+  const k = m === 'd' ? Math.min(Math.max(innerWidth / W, innerHeight / H), innerWidth / 1220, innerHeight / 800) : innerWidth / W;
+  const vh = m === 'd' ? innerHeight : H * k;
+  stage.style.height = vh + 'px';
+  room.style.transform = `translate(${(innerWidth - W * k) / 2}px, ${(vh - H * k) / 2}px) scale(${k})`;
+
+  const pins = {};
+  for (const el of cork.querySelectorAll('[data-pins]')) {
+    const v = el.dataset[m];
+    el.hidden = !v;
+    if (!v) continue;
+    const [x, y, r] = v.split(',').map(Number);
+    Object.assign(el.style, { left: x + 'px', top: y + 'px', rotate: r + 'deg' });
+  }
+  for (const el of cork.querySelectorAll('[data-pins]:not([hidden])')) {
+    const id = pinId(el), w = el.offsetWidth, h = el.offsetHeight, x = el.offsetLeft, y = el.offsetTop;
+    const t = parseFloat(el.style.rotate) * Math.PI / 180, cx = x + w / 2, cy = y + h / 2;
+    for (const p of el.dataset.pins.split(' ')) {
+      const [name, uv] = p.split(':'), [u, v] = uv.split(',').map(Number), dx = u - w / 2, dy = v - h / 2;
+      pins[id + '.' + name] = [cx + dx * Math.cos(t) - dy * Math.sin(t), cy + dx * Math.sin(t) + dy * Math.cos(t)];
+    }
+  }
+  const used = new Set(), d = [];
+  for (const s of cork.dataset['s' + m.toUpperCase()].split(' ')) {
+    const [a, b] = s.split('-'); if (!pins[a] || !pins[b]) { console.warn('no pin', s); continue; }
+    used.add(a); used.add(b);
+    const [[x1, y1], [x2, y2]] = [pins[a], pins[b]], L = Math.hypot(x2 - x1, y2 - y1);
+    const sag = Math.max(3, .10 * Math.abs(x2 - x1) + .025 * L);   // yarn hangs more over a wide span
+    d.push(`M${x1.toFixed(1)} ${y1.toFixed(1)}Q${((x1 + x2) / 2).toFixed(1)} ${((y1 + y2) / 2 + sag).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+  }
+  // the opening draws the threads one at a time, in a random order, over 1.5 s
+  const order = d.map((_, i) => i).sort(() => Math.random() - .5);
+  const threads = d.map((s, i) => `<path d="${s}" style="--at:${(.5 + order[i] * 1.5 / d.length).toFixed(2)}s"/>`).join('');
+  for (const g of cork.querySelectorAll('.ly')) g.innerHTML = g.classList.contains('fleck') ? threads : threads.replaceAll('<path', '<path pathLength="1"');
+  // every item keeps its first pin even with no string on it; decor pins are dark, fact pins red
+  for (const el of cork.querySelectorAll('[data-pins]:not([hidden])')) used.add(pinId(el) + '.' + el.dataset.pins.split(':')[0]);
+  cork.querySelector('.pins').innerHTML = [...used].map(k => {
+    const decor = cork.querySelector(`[data-id="${k.split('.')[0]}"]`).getAttribute('aria-hidden');
+    return `<i class="pin${decor ? ' dark' : ''}" style="left:${pins[k][0].toFixed(1)}px;top:${pins[k][1].toFixed(1)}px"></i>`;
+  }).join('');
+}
+function pinId(el) { return el.dataset.id; }
+addEventListener('resize', layout);
+document.fonts.ready.then(layout);
+layout();
+
+// ---- The phone: rings until answered. The call is a wiretap transcript typed out line by line. ----
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const call = document.getElementById('call'), lines = document.getElementById('lines'), acts = document.getElementById('acts'), clock = document.getElementById('clock');
+let timers = [], tick;
+const say = (who, text) => { const p = document.createElement('p'); p.innerHTML = who ? `<b>${who}:</b> ` : ''; p.append(text); lines.append(p); };
+function script(steps, then) {
+  timers.forEach(clearTimeout); timers = []; acts.replaceChildren();
+  steps.forEach((s, i) => timers.push(setTimeout(() => say(...s), reduce ? 0 : 400 + i * 1400)));
+  timers.push(setTimeout(then, reduce ? 0 : 400 + steps.length * 1400));
+}
+function choice(...btns) {
+  acts.replaceChildren(...btns.map(([label, fn, go]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (go) b.className = 'go'; b.onclick = fn; return b; }));
+  acts.querySelector('button').focus();
+}
+function end(text) { acts.replaceChildren(); const p = document.createElement('p'); p.className = 'end'; p.textContent = text; lines.append(p);
+  choice(['Put the phone down', () => call.close()]); }
+const phoneBtn = document.querySelector('.hit-phone'), snd = document.getElementById('snd');
+let actx, master, muted = false, ringT0 = 0, ringTimer, rungs = 0;
+function burst(at) {   // 1.2 s of bell: three partials, struck by the clapper 25 times a second
+  const g = actx.createGain(); g.gain.value = 0; g.connect(master);
+  for (const [f, v] of [[1320, 1], [1870, .7], [2650, .35]]) { const o = actx.createOscillator(), og = actx.createGain(); o.frequency.value = f; og.gain.value = v; o.connect(og).connect(g); o.start(at); o.stop(at + 1.6); }
+  for (let s = at; s < at + 1.19; s += .04) { g.gain.setValueAtTime(.09, s); g.gain.exponentialRampToValueAtTime(.02, s + .038); }
+  g.gain.exponentialRampToValueAtTime(.0001, at + 1.55);
+}
+function ringSound() {
+  clearTimeout(ringTimer);
+  if (!actx || muted || !room.classList.contains('ringing') || rungs >= 6) return;   // six rings, then it only rattles
+  const wait = (4400 - (performance.now() - ringT0) % 4400) % 4400, at = actx.currentTime + wait / 1000;
+  master.gain.cancelScheduledValues(0); master.gain.setTargetAtTime(1, actx.currentTime, .015);
+  burst(at); burst(at + 1.8); rungs++;
+  ringTimer = setTimeout(ringSound, wait + 4300);
+}
+function hush() { clearTimeout(ringTimer); if (master) { master.gain.cancelScheduledValues(0); master.gain.setTargetAtTime(0, actx.currentTime, .015); } }
+function unlock() { if (actx) return; actx = new AudioContext(); master = actx.createGain(); master.connect(actx.destination); ringSound(); }
+addEventListener('pointerdown', unlock, { once: true }); addEventListener('keydown', unlock, { once: true });
+snd.onclick = () => { muted = !muted; snd.ariaPressed = String(!muted); snd.textContent = muted ? 'Sound off' : 'Sound on';
+  if (muted) hush(); else { unlock(); master.gain.setTargetAtTime(1, actx.currentTime, .015); ringSound(); } };
+const ring = on => { room.classList.toggle('ringing', on); if (on) { ringT0 = performance.now(); rungs = 0; ringSound(); } else hush(); phoneBtn.ariaLabel = on ? 'The phone is ringing. Answer it.' : 'Old telephone. Pick it up.'; };
+function answer() {
+  ring(false); lines.replaceChildren(); call.showModal();
+  const t0 = Date.now(); clearInterval(tick);
+  tick = setInterval(() => { const s = (Date.now() - t0) / 1000 | 0; clock.textContent = `${String(s / 60 | 0).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }, 500);
+  script([
+    ['UNKNOWN', "Don't say your name. This line isn't clean."],
+    ['UNKNOWN', 'Something big is going down at Morgan State. April 2027. Thirty-six hours.'],
+    ['UNKNOWN', "We're putting crews together. Coders. Designers. Talkers."],
+    ['UNKNOWN', "That's all I can say on an open line."],
+    ['UNKNOWN', 'Stay reachable. Wait for instructions.'],
+  ], () => choice(["I'm in", inside, true], ['Hang up', () => { say('', '*click*'); end('YOU HUNG UP'); }]));
+}
+function inside() {
+  say('YOU', "I'm in.");
+  script([['UNKNOWN', 'Good. Send word to info@morganhacks.com so we know where to find you.'], ['UNKNOWN', "Then wait. When it's time, you'll hear from us."]], () => {
+    const a = document.createElement('a'); a.className = 'go'; a.textContent = 'Send word';
+    a.href = 'mailto:info@morganhacks.com?subject=' + encodeURIComponent('Add me to the MorganHacks 2027 crew list');
+    // shortcut: mail instead of a signup list; swap for an email field once a list endpoint exists
+    a.onclick = () => { say('', '*click*'); end('LINE DISCONNECTED'); };
+    acts.replaceChildren(a); a.focus();
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Not yet'; b.onclick = () => end('LINE DISCONNECTED'); acts.append(b);
+  });
+}
+call.addEventListener('close', () => { timers.forEach(clearTimeout); clearInterval(tick); ring(false); });
+phoneBtn.onclick = answer;
+document.querySelector('.call-btn').onclick = answer;
+const startRing = () => setTimeout(() => { if (!call.open) ring(true); }, 1200);
+
+// ---- The computer: a glitching screen, and a terminal with something locked in it. ----
+const crt = room.querySelector('.crt');
+const headline = document.querySelector('[data-id=sheet] h1');   // one span per letter, so the opening can swell them in turn
+headline.ariaLabel = headline.textContent;
+headline.innerHTML = [...headline.textContent].map((c, i) => c === ' ' ? ' ' : `<span aria-hidden="true" style="--n:${i}">${c}</span>`).join('');
+const root = document.documentElement, bootM = document.querySelector('.boot-m');
+let booting = root.classList.contains('boot');
+const lights = new URLSearchParams(location.search).get('intro') !== '3';   // shortcut: both openings kept for comparison, delete the loser once one is picked
+(function intro() {
+  if (!booting) return startRing();
+  root.classList.toggle('lights', lights);
+  const text = 'MH-OS v0.5\nLINK ...... OK\nLIGHTS .... ON';
+  let n = 0, t;
+  const done = () => { if (!booting) return; clearTimeout(t); booting = false; removeEventListener('pointerdown', done); removeEventListener('keydown', done);
+    root.classList.add('lit'); setTimeout(() => root.classList.remove('boot', 'lit', 'lights'), lights ? 2700 : 950); setTimeout(startRing, lights ? 1900 : 0);
+    setTimeout(() => headline.classList.add('swell'), 900); };
+  addEventListener('pointerdown', done); addEventListener('keydown', done);   // any click or key skips it
+  if (lights) return void (t = setTimeout(done, 1000));
+  (function type() { crt.textContent = bootM.textContent = text.slice(0, n) + '_';
+    if (n++ >= text.length) return void (t = setTimeout(done, 350));
+    t = setTimeout(type, text[n - 1] === '\n' ? 260 : 34); })();
+})();
+const idle = 'MH-OS v0.5\nLINK ...... OK\nCREW ...... 0\n\n> AWAITING SIGNAL';
+const flash = ['vault.enc   LOCKED', 'KEY ?  ?  ?  ?', '39.34N  76.58W'];
+let blink = true;
+setInterval(() => { if ((lights || !booting) && !crt.classList.contains('glitch')) crt.textContent = idle + ((blink = !blink) ? '_' : ' '); }, 530);
+(function glitch() {
+  if (!reduce && !booting) { crt.classList.add('glitch'); crt.textContent = flash[Math.random() * flash.length | 0];
+    setTimeout(() => crt.classList.remove('glitch'), 140 + Math.random() * 160); }
+  setTimeout(glitch, 2500 + Math.random() * 4000);
+})();
+const term = document.getElementById('terminal'), out = document.getElementById('out'), cin = document.getElementById('cin'), ps = document.getElementById('ps');
+let wantKey = false;
+const files = { 'plan.txt': '[REDACTED UNTIL APRIL]', 'crew.txt': 'crews of 2 to 4.\nfirst timers welcome.\nentry: free.' };
+const bear = String.raw`
+   (\_/)      ACCESS GRANTED
+  ( o.o )
+   > ^ <      you found the stash.
+              tell no one.
+              screenshot this. you'll want proof later.`;
+function run(raw) {
+  const c = raw.trim(), [cmd, arg] = c.toLowerCase().split(/\s+/);
+  if (wantKey) { wantKey = false; ps.textContent = 'crew@mh27:~$'; return c === '2222' ? bear : 'wrong key.\nthe phone knows the number.'; }
+  if (!cmd) return '';
+  if (cmd === 'help') return 'ls        list files\ncat FILE  read a file\nwhoami\nclear\nexit';
+  if (cmd === 'ls') return 'plan.txt   crew.txt   vault.enc';
+  if (cmd === 'whoami') return 'nobody. yet.';
+  if (cmd === 'clear') { out.textContent = ''; return null; }
+  if (cmd === 'exit') { term.close(); return null; }
+  if (cmd === 'sudo') return 'nice try.';
+  if (cmd === 'cat' && arg === 'vault.enc') { wantKey = true; ps.textContent = 'key:'; return 'vault.enc is locked.'; }
+  if (cmd === 'cat') return files[arg] ?? `cat: ${arg || '?'}: no such file`;
+  return `${cmd}: command not found. try help`;
+}
+document.getElementById('cmd').onsubmit = e => {
+  e.preventDefault();
+  const prompt = ps.textContent, r = run(cin.value);
+  if (r !== null) out.textContent += `${prompt} ${cin.value}\n${r ? r + '\n' : ''}`;
+  cin.value = ''; term.querySelector('.scroll').scrollTop = 1e6;
+};
+document.querySelector('.hit-crt').onclick = () => {
+  out.textContent = 'MH-OS v0.5\nconnection from 39.34N 76.58W ... accepted\ntype help\n\n'; wantKey = false; ps.textContent = 'crew@mh27:~$';
+  term.showModal(); cin.focus();
+};
+term.querySelector('.x').onclick = () => term.close();
+for (const d of [call, term]) d.addEventListener('click', e => { if (e.target === d) d.close(); });
+</script>
+</body>
+</html>
