@@ -30,6 +30,16 @@ public static class DirectoryPhotoProcessor
             if (width is < 200 or > 8000 || height is < 200 or > 8000) throw new InvalidDataException(InvalidPhoto);
             ct.ThrowIfCancellationRequested();
 
+            // JPEG and WebP can be decoded smaller than they were saved, so an
+            // 8000 pixel photo costs a few megabytes here and not 256. The short
+            // side is kept near twice the output so the final downscale stays sharp.
+            // shortcut: PNG has no reduced decode in Skia and is still decoded in full, lower its accepted size if memory matters.
+            if (codec.EncodedFormat is not SKEncodedImageFormat.Png)
+            {
+                var reduced = codec.GetScaledDimensions(Math.Min(1f, 2f * OutputSize / Math.Min(width, height)));
+                (width, height) = (reduced.Width, reduced.Height);
+            }
+
             // Inspect dimensions before allocating pixels. Decode only frame zero;
             // incomplete input is rejected rather than publishing partially decoded pixels.
             // https://github.com/mono/SkiaSharp/blob/v4.153.1/binding/SkiaSharp/SKCodec.cs

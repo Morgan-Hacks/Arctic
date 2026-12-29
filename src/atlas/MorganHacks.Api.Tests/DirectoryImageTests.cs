@@ -60,6 +60,32 @@ public class DirectoryImageTests
     }
 
     [Theory]
+    [InlineData(SKEncodedImageFormat.Jpeg)]
+    [InlineData(SKEncodedImageFormat.Webp)]
+    public async Task A_large_photo_decoded_at_reduced_size_keeps_its_picture(SKEncodedImageFormat format)
+    {
+        using var source = new SKBitmap(4000, 3000);
+        using (var canvas = new SKCanvas(source))
+        {
+            using var paint = new SKPaint();
+            foreach (var (color, x, y) in new[] { (SKColors.Red, 0, 0), (new SKColor(0, 255, 0), 2000, 0), (SKColors.Blue, 0, 1500), (SKColors.Yellow, 2000, 1500) })
+            {
+                paint.Color = color;
+                canvas.DrawRect(x, y, 2000, 1500, paint);
+            }
+        }
+        using var encoded = source.Encode(format, 90);
+
+        using var image = SKBitmap.Decode(await DirectoryPhotoProcessor.ProcessAsync(encoded.ToArray()));
+        Assert.Equal(400, image.Width);
+        Assert.Equal(400, image.Height);
+        AssertColor(image.GetPixel(50, 50), 'R');
+        AssertColor(image.GetPixel(350, 50), 'G');
+        AssertColor(image.GetPixel(50, 350), 'B');
+        AssertColor(image.GetPixel(350, 350), 'Y');
+    }
+
+    [Theory]
     [InlineData(199, 300)]
     [InlineData(300, 199)]
     [InlineData(8001, 200)]
