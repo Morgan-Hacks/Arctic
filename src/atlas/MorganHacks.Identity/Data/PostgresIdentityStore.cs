@@ -315,73 +315,80 @@ public sealed class PostgresIdentityStore(NpgsqlDataSource dataSource) : IIdenti
         // Expiry is not filtered here. EffectivePermissions decides what is
         // still live, so there is exactly one place that rule exists and one
         // place to test it.
-        const string membershipSql = """
+        //
+        // One batch, so the three reads cost one round trip instead of three.
+        // This runs on every organizer request, and the round trip is the
+        // expensive part of each query, not the query.
+        await using var batch = dataSource.CreateBatch();
+
+        var membership = batch.CreateBatchCommand();
+        membership.CommandText = """
             SELECT t.slug, m.expires_at
               FROM identity.team_members m
               JOIN identity.teams t ON t.id = m.team_id
              WHERE m.person_id = @personId
             """;
-        await using (var cmd = dataSource.CreateCommand(membershipSql))
+        membership.Parameters.AddWithValue("personId", personId);
+        batch.BatchCommands.Add(membership);
+
+        var grant = batch.CreateBatchCommand();
+        grant.CommandText = """
+            SELECT permission, expires_at FROM identity.grants WHERE person_id = @personId
+            """;
+        grant.Parameters.AddWithValue("personId", personId);
+        batch.BatchCommands.Add(grant);
+
+        var baseline = batch.CreateBatchCommand();
+        baseline.CommandText = """
+            SELECT t.slug, p.permission
+              FROM identity.teams t
+              JOIN identity.team_permissions p ON p.team_id = t.id
+            """;
+        batch.BatchCommands.Add(baseline);
+
+        await using var reader = await batch.ExecuteReaderAsync(ct);
+
+        while (await reader.ReadAsync(ct))
         {
-            cmd.Parameters.AddWithValue("personId", personId);
-            await using var reader = await cmd.ExecuteReaderAsync(ct);
-            while (await reader.ReadAsync(ct))
+            memberships.Add(new TeamMembership(
+                reader.GetString(0),
+                await reader.IsDBNullAsync(1, ct)
+                    ? null
+                    : reader.GetFieldValue<DateTimeOffset>(1)));
+        }
+
+        await reader.NextResultAsync(ct);
+        while (await reader.ReadAsync(ct))
+        {
+            // A permission the code no longer knows about is skipped
+            // rather than granted. TryParse is the gate.
+            if (Permission.TryParse(reader.GetString(0), out var permission))
             {
-                memberships.Add(new TeamMembership(
-                    reader.GetString(0),
+                grants.Add(new PermissionGrant(
+                    permission,
                     await reader.IsDBNullAsync(1, ct)
                         ? null
                         : reader.GetFieldValue<DateTimeOffset>(1)));
             }
         }
 
-        const string grantSql = """
-            SELECT permission, expires_at FROM identity.grants WHERE person_id = @personId
-            """;
-        await using (var cmd = dataSource.CreateCommand(grantSql))
-        {
-            cmd.Parameters.AddWithValue("personId", personId);
-            await using var reader = await cmd.ExecuteReaderAsync(ct);
-            while (await reader.ReadAsync(ct))
-            {
-                // A permission the code no longer knows about is skipped
-                // rather than granted. TryParse is the gate.
-                if (Permission.TryParse(reader.GetString(0), out var permission))
-                {
-                    grants.Add(new PermissionGrant(
-                        permission,
-                        await reader.IsDBNullAsync(1, ct)
-                            ? null
-                            : reader.GetFieldValue<DateTimeOffset>(1)));
-                }
-            }
-        }
-
-        const string baselineSql = """
-            SELECT t.slug, p.permission
-              FROM identity.teams t
-              JOIN identity.team_permissions p ON p.team_id = t.id
-            """;
         var bySlug = new Dictionary<string, HashSet<Permission>>();
-        await using (var cmd = dataSource.CreateCommand(baselineSql))
+        await reader.NextResultAsync(ct);
+        while (await reader.ReadAsync(ct))
         {
-            await using var reader = await cmd.ExecuteReaderAsync(ct);
-            while (await reader.ReadAsync(ct))
+            if (!Permission.TryParse(reader.GetString(1), out var permission))
             {
-                if (!Permission.TryParse(reader.GetString(1), out var permission))
-                {
-                    continue;
-                }
-
-                var slug = reader.GetString(0);
-                if (!bySlug.TryGetValue(slug, out var set))
-                {
-                    set = [];
-                    bySlug[slug] = set;
-                }
-
-                set.Add(permission);
+                continue;
             }
+
+            var slug = reader.GetString(0);
+            if (!bySlug.TryGetValue(slug, out var set))
+            {
+                set = [];
+                bySlug[slug] = set;
+            }
+
+            set.Add(permission);
         }
 
         baselines.AddRange(bySlug.Select(kv => new TeamBaseline(kv.Key, kv.Value)));
