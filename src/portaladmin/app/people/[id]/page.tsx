@@ -1,11 +1,11 @@
 import { NavigationLink as Link } from "@/components/ui/navigation-link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import {
   apiFetch,
-  currentPerson,
   type Catalogue,
   type PersonDetail,
 } from "@/lib/api";
+import { readPageData } from "@/lib/page-data";
 import { Shell } from "../../shell";
 import { ArrowLeft01Icon, Mail01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/ui/icon";
@@ -61,15 +61,10 @@ export default async function PersonPage({
 }) {
   const { id } = await params;
 
-  const viewer = await currentPerson();
-  if (!viewer) {
-    redirect("/sign-in");
-  }
-
-  const [personResponse, catalogueResponse] = await Promise.all([
+  const { person: viewer, data: [personResponse, catalogueResponse] } = await readPageData(() => Promise.all([
     apiFetch(`/admin/people/${id}`),
     apiFetch("/admin/teams"),
-  ]);
+  ]));
 
   if (personResponse.status === 403 || catalogueResponse.status === 403) {
     return (

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { ArrowLeft01Icon, ArrowUpRight01Icon, Clock01Icon, DocumentValidationIcon, FileAttachmentIcon, Mail01Icon, SchoolIcon } from "@hugeicons/core-free-icons";
 import { Avatar } from "@/components/ui/avatar";
 import { Icon } from "@/components/ui/icon";
@@ -11,7 +11,7 @@ import { Notes } from "@/components/applicants/notes";
 import { StatusPill } from "@/components/applicants/status";
 import styles from "@/components/applicants/applicant-detail.module.css";
 import type { Applicant } from "@/components/applicants/types";
-import { currentPerson } from "@/lib/api";
+import { readPageData } from "@/lib/page-data";
 import { Shell } from "../../shell";
 import { readApplicant } from "../api";
 
@@ -44,12 +44,7 @@ export default async function OneApplicant({
 }) {
   const { id } = await params;
 
-  const person = await currentPerson();
-  if (!person) {
-    redirect("/sign-in");
-  }
-
-  const read = await readApplicant(id);
+  const { person, data: read } = await readPageData(() => readApplicant(id));
 
   if (!read.ok) {
     if (read.status === 404) {

@@ -1,14 +1,14 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { NoResponses } from "@/components/responses/no-responses";
 import { Responses } from "@/components/responses/responses";
 import { GoogleSheetsButton } from "@/components/responses/google-sheets-button";
 import styles from "@/components/responses/responses.module.css";
 import {
   apiFetch,
-  currentPerson,
   type DraftView,
   type FormSummary,
 } from "@/lib/api";
+import { readPageData } from "@/lib/page-data";
 import { Shell } from "../../../shell";
 import { FormHeader } from "../form-header";
 import { readPage } from "./api";
@@ -36,15 +36,10 @@ export default async function FormResponses({
 }) {
   const { id } = await params;
 
-  const person = await currentPerson();
-  if (!person) {
-    redirect("/sign-in");
-  }
-
-  const [draftResponse, first] = await Promise.all([
+  const { person, data: [draftResponse, first] } = await readPageData(() => Promise.all([
     apiFetch(`/admin/forms/${id}/draft`),
     readPage(id, null),
-  ]);
+  ]));
 
   if (draftResponse.status === 403) {
     return (

@@ -2,7 +2,7 @@ import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import { NavigationLink as Link } from "@/components/ui/navigation-link";
 import { Icon } from "@/components/ui/icon";
 import { notFound, redirect } from "next/navigation";
-import { currentPerson } from "@/lib/api";
+import { readPageData } from "@/lib/page-data";
 import { EventDetails } from "@/components/events/event-details";
 import { registrationState } from "@/components/events/types";
 import { ZONE } from "@/components/events/zone";
@@ -32,20 +32,15 @@ export default async function Event({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  const person = await currentPerson();
-  if (!person) {
-    redirect("/sign-in");
-  }
-
   const { id } = await params;
 
-  // Both reads together rather than one after the other. Neither needs the
-  // other's answer, and this screen is opened during an event by somebody who
-  // is already late for the thing they are posting about.
-  const [result, notices] = await Promise.all([
+  // All three reads together rather than one after the other. None needs
+  // another's answer, and this screen is opened during an event by somebody
+  // who is already late for the thing they are posting about.
+  const { person, data: [result, notices] } = await readPageData(() => Promise.all([
     listEvents(),
     listAnnouncements(id),
-  ]);
+  ]));
 
   if (result.state === "signed-out") {
     redirect("/sign-in");
