@@ -30,15 +30,7 @@ public static class DirectoryPhotoProcessor
             if (width is < 200 or > 8000 || height is < 200 or > 8000) throw new InvalidDataException(InvalidPhoto);
             ct.ThrowIfCancellationRequested();
 
-            // JPEG and WebP can be decoded smaller than they were saved, so an
-            // 8000 pixel photo costs a few megabytes here and not 256. The short
-            // side is kept near twice the output so the final downscale stays sharp.
-            // shortcut: PNG has no reduced decode in Skia and is still decoded in full, lower its accepted size if memory matters.
-            if (codec.EncodedFormat is not SKEncodedImageFormat.Png)
-            {
-                var reduced = codec.GetScaledDimensions(Math.Min(1f, 2f * OutputSize / Math.Min(width, height)));
-                (width, height) = (reduced.Width, reduced.Height);
-            }
+            (width, height) = DecodeSize(codec);
 
             // Inspect dimensions before allocating pixels. Decode only frame zero;
             // incomplete input is rejected rather than publishing partially decoded pixels.
@@ -76,6 +68,21 @@ public static class DirectoryPhotoProcessor
             return encoded.ToArray();
         }
         finally { Decoders.Release(); }
+    }
+
+    /// <summary>The pixel size <see cref="ProcessAsync"/> decodes this image at.</summary>
+    /// <remarks>
+    /// JPEG and WebP can be decoded smaller than they were saved, so an 8000
+    /// pixel photo costs a few megabytes and not 256. The short side is kept
+    /// near twice the output so the final downscale stays sharp.
+    /// </remarks>
+    // shortcut: PNG has no reduced decode in Skia and is still decoded in full, lower its accepted size if memory matters.
+    public static (int Width, int Height) DecodeSize(SKCodec codec)
+    {
+        var (width, height) = (codec.Info.Width, codec.Info.Height);
+        if (codec.EncodedFormat is SKEncodedImageFormat.Png) return (width, height);
+        var reduced = codec.GetScaledDimensions(Math.Min(1f, 2f * OutputSize / Math.Min(width, height)));
+        return (reduced.Width, reduced.Height);
     }
 
     private static SKMatrix Orientation(SKEncodedOrigin origin, int width, int height) => origin switch

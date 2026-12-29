@@ -86,6 +86,34 @@ public class DirectoryImageTests
     }
 
     [Theory]
+    [InlineData(SKEncodedImageFormat.Jpeg)]
+    [InlineData(SKEncodedImageFormat.Webp)]
+    public void A_large_photo_is_decoded_far_below_its_saved_size(SKEncodedImageFormat format)
+    {
+        // The picture test above passes at any decode size; this is the one
+        // that fails if the reduced decode is taken out.
+        using var source = new SKBitmap(8000, 6000);
+        using var encoded = source.Encode(format, 50);
+        using var codec = SKCodec.Create(encoded);
+
+        var (width, height) = DirectoryPhotoProcessor.DecodeSize(codec);
+
+        // JPEG only shrinks by eighths, so it lands near twice the output, not on
+        // it (750 here). It must never go under the output, which would upscale.
+        Assert.InRange(height, DirectoryPhotoProcessor.OutputSize, 4 * DirectoryPhotoProcessor.OutputSize);
+        // Four bytes a pixel: under 8 MB where the full image is 192 MB.
+        Assert.True(4L * width * height < 8_000_000, $"decoded at {width}x{height}");
+    }
+
+    [Fact]
+    public void A_png_is_still_decoded_in_full()
+    {
+        using var data = SKData.CreateCopy(DirectoryImageFixtures.Png(2000, 1000));
+        using var codec = SKCodec.Create(data);
+        Assert.Equal((2000, 1000), DirectoryPhotoProcessor.DecodeSize(codec));
+    }
+
+    [Theory]
     [InlineData(199, 300)]
     [InlineData(300, 199)]
     [InlineData(8001, 200)]
