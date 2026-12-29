@@ -33,6 +33,7 @@ public sealed class AzureInventoryImageStore : IInventoryImageStore
 {
     private readonly BlobServiceClient? _service;
     private readonly BlobContainerClient? _container;
+    private readonly DelegationKeys _keys = new();
 
     public AzureInventoryImageStore(InventoryImageOptions options)
     {
@@ -114,13 +115,9 @@ public sealed class AzureInventoryImageStore : IInventoryImageStore
             return new SignedImage(blob.GenerateSasUri(sas), expiresAt);
         }
 
-        // Clock skew either side, so a link is not refused for being a few
-        // seconds in the future against a server that disagrees.
-        var skew = TimeSpan.FromMinutes(5);
-        var delegation = await _service!.GetUserDelegationKeyAsync(
-            DateTimeOffset.UtcNow - skew, expiresAt + skew, ct);
+        var delegation = await _keys.ForAsync(_service!, expiresAt, ct);
 
-        var query = sas.ToSasQueryParameters(delegation, _service.AccountName);
+        var query = sas.ToSasQueryParameters(delegation, _service!.AccountName);
         return new SignedImage(new BlobUriBuilder(blob.Uri) { Sas = query }.ToUri(), expiresAt);
     }
 

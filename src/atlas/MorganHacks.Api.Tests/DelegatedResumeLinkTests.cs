@@ -55,6 +55,27 @@ public class DelegatedResumeLinkTests(DelegatedBlobStorage blobs)
     }
 
     [Fact]
+    public async Task A_second_link_reuses_the_key_and_still_opens()
+    {
+        // ske is the delegation key's own expiry. Two fetches a moment apart
+        // would carry two different ones.
+        static string? KeyExpiry(Uri url) =>
+            System.Web.HttpUtility.ParseQueryString(url.Query)["ske"];
+
+        var key = await blobs.Store.StoreAsync(Guid.NewGuid(), Pdf());
+        var first = await blobs.Store.LinkToAsync(key, "resume-abcdef.pdf");
+        await Task.Delay(TimeSpan.FromSeconds(1.1));
+        var second = await blobs.Store.LinkToAsync(key, "resume-abcdef.pdf");
+
+        Assert.NotNull(KeyExpiry(first.Url));
+        Assert.Equal(KeyExpiry(first.Url), KeyExpiry(second.Url));
+        Assert.True(second.ExpiresAt > first.ExpiresAt);
+
+        using var http = Trusting();
+        (await http.GetAsync(second.Url)).EnsureSuccessStatusCode();
+    }
+
+    [Fact]
     public async Task The_type_and_the_name_survive_the_delegation_signature()
     {
         var key = await blobs.Store.StoreAsync(Guid.NewGuid(), Pdf());

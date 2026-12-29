@@ -62,6 +62,7 @@ public sealed class AzureResumeStore : IResumeStore
 {
     private readonly BlobServiceClient? _service;
     private readonly BlobContainerClient? _container;
+    private readonly DelegationKeys _keys = new();
     private readonly bool _canCreateContainer;
 
     public AzureResumeStore(ResumeStorageOptions options)
@@ -213,15 +214,13 @@ public sealed class AzureResumeStore : IResumeStore
             return blob.GenerateSasUri(sas);
         }
 
-        // A few minutes of slack at each end, because the signing clock and
-        // Azure's are not the same clock. Without it a link is intermittently
-        // born expired, which is the kind of fault that only shows up under
-        // somebody else's account.
-        var skew = TimeSpan.FromMinutes(5);
-        var delegation = await _service!.GetUserDelegationKeyAsync(
-            DateTimeOffset.UtcNow - skew, expiresAt + skew, ct);
+        // DelegationKeys adds a few minutes of slack at each end, because the
+        // signing clock and Azure's are not the same clock. Without it a link
+        // is intermittently born expired, which is the kind of fault that only
+        // shows up under somebody else's account.
+        var delegation = await _keys.ForAsync(_service!, expiresAt, ct);
 
-        var query = sas.ToSasQueryParameters(delegation.Value, blob.AccountName);
+        var query = sas.ToSasQueryParameters(delegation, blob.AccountName);
         return new BlobUriBuilder(blob.Uri) { Sas = query }.ToUri();
     }
 
