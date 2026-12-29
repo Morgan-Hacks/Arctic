@@ -10,7 +10,8 @@ public static class DirectoryPhotoProcessor
     private static readonly SemaphoreSlim Decoders = new(2);
     private const string InvalidPhoto = "Choose a valid JPEG, PNG or WebP up to 5 MB, with each side between 200 and 8000 pixels.";
 
-    public static async Task<byte[]> ProcessAsync(byte[] bytes, CancellationToken ct = default)
+    /// <param name="decodedAt">Told the pixel size the source is decoded at, so a test can hold the memory cost down.</param>
+    public static async Task<byte[]> ProcessAsync(byte[] bytes, CancellationToken ct = default, Action<SKImageInfo>? decodedAt = null)
     {
         ct.ThrowIfCancellationRequested();
         var jpeg = bytes.AsSpan().StartsWith(new byte[] { 255, 216, 255 });
@@ -30,11 +31,14 @@ public static class DirectoryPhotoProcessor
             if (width is < 200 or > 8000 || height is < 200 or > 8000) throw new InvalidDataException(InvalidPhoto);
             ct.ThrowIfCancellationRequested();
 
+            (width, height) = DecodeSize(codec);
+
             // Inspect dimensions before allocating pixels. Decode only frame zero;
             // incomplete input is rejected rather than publishing partially decoded pixels.
             // https://github.com/mono/SkiaSharp/blob/v4.153.1/binding/SkiaSharp/SKCodec.cs
             using var srgb = SKColorSpace.CreateSrgb();
             var info = new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul, srgb);
+            decodedAt?.Invoke(info);
             using var decoded = new SKBitmap(info);
             if (codec.GetPixels(info, decoded.GetPixels(), decoded.RowBytes, new SKCodecOptions(0)) != SKCodecResult.Success)
                 throw new InvalidDataException(InvalidPhoto);
@@ -66,6 +70,21 @@ public static class DirectoryPhotoProcessor
             return encoded.ToArray();
         }
         finally { Decoders.Release(); }
+    }
+
+    /// <summary>The pixel size the image is decoded at.</summary>
+    /// <remarks>
+    /// JPEG and WebP can be decoded smaller than they were saved, so an 8000
+    /// pixel photo costs a few megabytes and not 256. The short side is kept
+    /// near twice the output so the final downscale stays sharp.
+    /// </remarks>
+    // shortcut: PNG has no reduced decode in Skia and is still decoded in full, lower its accepted size if memory matters.
+    private static (int Width, int Height) DecodeSize(SKCodec codec)
+    {
+        var (width, height) = (codec.Info.Width, codec.Info.Height);
+        if (codec.EncodedFormat is SKEncodedImageFormat.Png) return (width, height);
+        var reduced = codec.GetScaledDimensions(Math.Min(1f, 2f * OutputSize / Math.Min(width, height)));
+        return (reduced.Width, reduced.Height);
     }
 
     private static SKMatrix Orientation(SKEncodedOrigin origin, int width, int height) => origin switch

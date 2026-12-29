@@ -60,6 +60,61 @@ public class DirectoryImageTests
     }
 
     [Theory]
+    [InlineData(SKEncodedImageFormat.Jpeg)]
+    [InlineData(SKEncodedImageFormat.Webp)]
+    public async Task A_large_photo_decoded_at_reduced_size_keeps_its_picture(SKEncodedImageFormat format)
+    {
+        using var source = new SKBitmap(4000, 3000);
+        using (var canvas = new SKCanvas(source))
+        {
+            using var paint = new SKPaint();
+            foreach (var (color, x, y) in new[] { (SKColors.Red, 0, 0), (new SKColor(0, 255, 0), 2000, 0), (SKColors.Blue, 0, 1500), (SKColors.Yellow, 2000, 1500) })
+            {
+                paint.Color = color;
+                canvas.DrawRect(x, y, 2000, 1500, paint);
+            }
+        }
+        using var encoded = source.Encode(format, 90);
+
+        using var image = SKBitmap.Decode(await DirectoryPhotoProcessor.ProcessAsync(encoded.ToArray()));
+        Assert.Equal(400, image.Width);
+        Assert.Equal(400, image.Height);
+        AssertColor(image.GetPixel(50, 50), 'R');
+        AssertColor(image.GetPixel(350, 50), 'G');
+        AssertColor(image.GetPixel(50, 350), 'B');
+        AssertColor(image.GetPixel(350, 350), 'Y');
+    }
+
+    [Theory]
+    [InlineData(SKEncodedImageFormat.Jpeg)]
+    [InlineData(SKEncodedImageFormat.Webp)]
+    public async Task A_large_photo_is_decoded_far_below_its_saved_size(SKEncodedImageFormat format)
+    {
+        // The picture test above passes at any decode size; this is the one
+        // that fails if the reduced decode is taken out of the processor.
+        using var source = new SKBitmap(8000, 6000);
+        using var encoded = source.Encode(format, 50);
+
+        SKImageInfo? seen = null;
+        await DirectoryPhotoProcessor.ProcessAsync(encoded.ToArray(), decodedAt: info => seen = info);
+        var (width, height) = (seen!.Value.Width, seen.Value.Height);
+
+        // JPEG only shrinks by eighths, so it lands near twice the output, not on
+        // it (750 here). It must never go under the output, which would upscale.
+        Assert.InRange(height, DirectoryPhotoProcessor.OutputSize, 4 * DirectoryPhotoProcessor.OutputSize);
+        // Four bytes a pixel: under 8 MB where the full image is 192 MB.
+        Assert.True(4L * width * height < 8_000_000, $"decoded at {width}x{height}");
+    }
+
+    [Fact]
+    public async Task A_png_is_still_decoded_in_full()
+    {
+        SKImageInfo? seen = null;
+        await DirectoryPhotoProcessor.ProcessAsync(DirectoryImageFixtures.Png(2000, 1000), decodedAt: info => seen = info);
+        Assert.Equal((2000, 1000), (seen!.Value.Width, seen.Value.Height));
+    }
+
+    [Theory]
     [InlineData(199, 300)]
     [InlineData(300, 199)]
     [InlineData(8001, 200)]
