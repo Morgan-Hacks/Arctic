@@ -11,16 +11,29 @@ public sealed partial class DirectoryStore
     }
     public async Task AddPhoto(Guid id, Guid person, Guid eventId, string key, byte[] bytes, IPhotoStorage storage, CancellationToken ct)
     {
-        await using var c = await db.OpenConnectionAsync(ct); await using var tx = await c.BeginTransactionAsync(ct); await Lock(c, tx, eventId, person, ct);
-        await using var count = new NpgsqlCommand("SELECT count(*) FROM directory.photos WHERE person_id=@person AND created_at>now()-interval '1 hour'", c, tx); count.Parameters.AddWithValue("person", person);
-        if ((long)(await count.ExecuteScalarAsync(ct))! >= 10) throw new DirectoryConflict("You have reached the photo upload limit. Try again in an hour.");
-        await using var cmd = new NpgsqlCommand("INSERT INTO directory.photos(id,person_id,event_id,storage_key,width,height,bytes,status) VALUES(@id,@person,@event,@key,400,400,@bytes,'pending')", c, tx);
-        cmd.Parameters.AddWithValue("id", id); cmd.Parameters.AddWithValue("person", person); cmd.Parameters.AddWithValue("event", eventId); cmd.Parameters.AddWithValue("key", key); cmd.Parameters.AddWithValue("bytes", bytes.Length);
-        await cmd.ExecuteNonQueryAsync(ct);
-        await storage.Put(key, bytes, ct);
-        // A failed commit response can be ambiguous. Never delete a blob that another
-        // request could already have attached after a successful database commit.
-        await tx.CommitAsync(ct);
+        // The row is committed before the upload, so the lock other directory saves
+        // wait behind is held for two queries and not for a network upload. The id
+        // reaches the caller only after the upload, so nobody can attach a row
+        // whose blob is missing, and Cleanup finds whatever a failure leaves.
+        await using (var c = await db.OpenConnectionAsync(ct))
+        {
+            await using var tx = await c.BeginTransactionAsync(ct); await Lock(c, tx, eventId, person, ct);
+            await using var count = new NpgsqlCommand("SELECT count(*) FROM directory.photos WHERE person_id=@person AND created_at>now()-interval '1 hour'", c, tx); count.Parameters.AddWithValue("person", person);
+            if ((long)(await count.ExecuteScalarAsync(ct))! >= 10) throw new DirectoryConflict("You have reached the photo upload limit. Try again in an hour.");
+            await using var cmd = new NpgsqlCommand("INSERT INTO directory.photos(id,person_id,event_id,storage_key,width,height,bytes,status) VALUES(@id,@person,@event,@key,400,400,@bytes,'pending')", c, tx);
+            cmd.Parameters.AddWithValue("id", id); cmd.Parameters.AddWithValue("person", person); cmd.Parameters.AddWithValue("event", eventId); cmd.Parameters.AddWithValue("key", key); cmd.Parameters.AddWithValue("bytes", bytes.Length);
+            await cmd.ExecuteNonQueryAsync(ct);
+            await tx.CommitAsync(ct);
+        }
+        try { await storage.Put(key, bytes, ct); }
+        catch
+        {
+            // Best effort, so a failed upload does not count against the hourly limit.
+            // The row is left for Cleanup if this fails too, and the blob is never
+            // deleted here: a Put that reported failure may still have landed.
+            try { await using var undo = db.CreateCommand("DELETE FROM directory.photos WHERE id=@id AND status='pending'"); undo.Parameters.AddWithValue("id", id); await undo.ExecuteNonQueryAsync(CancellationToken.None); } catch (NpgsqlException) { }
+            throw;
+        }
     }
     public async Task<int> Cleanup(IPhotoStorage storage, CancellationToken ct)
     {

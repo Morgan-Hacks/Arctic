@@ -76,3 +76,22 @@ public partial class DirectoryEndpointTests
         Assert.Equal(HttpStatusCode.Conflict, (await Send("POST", "/portal/directory/profile/photo", hacker.Cookie)).StatusCode);
     }
 }
+
+public partial class DirectoryEndpointTests
+{
+    [Fact]
+    public async Task A_failed_upload_leaves_no_row_and_does_not_count_against_the_limit()
+    {
+        var hacker = await Hacker();
+        var id = Guid.NewGuid();
+        await Assert.ThrowsAsync<IOException>(() => Store.AddPhoto(id, hacker.Person, hacker.Event, "fixture/failed", [1], new FailingStorage(), default));
+        Assert.Null(await Store.FindPhoto(id, default));
+    }
+
+    private sealed class FailingStorage : IPhotoStorage
+    {
+        public Task Put(string key, byte[] bytes, CancellationToken ct) => throw new IOException("storage is down");
+        public Task<Stream> Open(string key, CancellationToken ct) => throw new IOException();
+        public Task DeletePending(string key, CancellationToken ct) => Task.CompletedTask;
+    }
+}
