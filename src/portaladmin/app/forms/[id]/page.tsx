@@ -1,10 +1,10 @@
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import {
   apiFetch,
-  currentPerson,
   type DraftView,
   type VersionRow,
 } from "@/lib/api";
+import { readPageData } from "@/lib/page-data";
 import { NeedsRoom } from "@/components/ui/needs-room";
 import { Shell } from "../../shell";
 import { Builder } from "./builder";
@@ -28,15 +28,10 @@ export default async function FormBuilder({
 }) {
   const { id } = await params;
 
-  const person = await currentPerson();
-  if (!person) {
-    redirect("/sign-in");
-  }
-
-  const [draftResponse, versionsResponse] = await Promise.all([
+  const { person, data: [draftResponse, versionsResponse] } = await readPageData(() => Promise.all([
     apiFetch(`/admin/forms/${id}/draft`),
     apiFetch(`/admin/forms/${id}/versions`),
-  ]);
+  ]));
 
   if (draftResponse.status === 403) {
     return (
