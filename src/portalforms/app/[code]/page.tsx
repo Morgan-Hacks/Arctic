@@ -1,5 +1,6 @@
 import { PageBackground } from "./page-background";
 import { FormLinkCard } from "@/components/ui/form-link-card";
+import { createHash } from "node:crypto";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { loadForm, type PublicForm } from "@/lib/api";
@@ -199,7 +200,11 @@ function FormIntro({ form }: { form: PublicForm }) {
 
 function HeaderImage({ form }: { form: PublicForm }) {
   const image = resolveFormTheme(form.theme).headerImage;
-  return image ? <img className="formHeaderImage" src={image} alt="" /> : null;
+  if (!image) return null;
+  // Served by ./header-image/route.ts so the browser can cache it. The hash
+  // changes the URL whenever the image does.
+  const version = createHash("sha256").update(image).digest("hex").slice(0, 16);
+  return <img className="formHeaderImage" src={`/${encodeURIComponent(form.code)}/header-image?v=${version}`} alt="" />;
 }
 
 /**
