@@ -61,6 +61,10 @@ public class EmailAnalyticsTests(ApplicationsDatabase db)
         var json = await response.Content.ReadAsStringAsync();
         Assert.DoesNotContain("@example.test", json);
         Assert.DoesNotContain("https://example.test", json);
+
+        // The totals are kept for a minute, so mail sent since is not counted yet.
+        await Message(await Template($"cached-{Guid.NewGuid():N}", true), "later@example.test");
+        Assert.Equal(json, await client.GetStringAsync("/admin/analytics/email"));
     }
 
     private async Task<Guid> Template(string key, bool tracking)
