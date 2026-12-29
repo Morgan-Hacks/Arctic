@@ -25,15 +25,10 @@ public sealed partial class DirectoryStore
             await cmd.ExecuteNonQueryAsync(ct);
             await tx.CommitAsync(ct);
         }
-        try { await storage.Put(key, bytes, ct); }
-        catch
-        {
-            // Best effort, so a failed upload does not count against the hourly limit.
-            // The row is left for Cleanup if this fails too, and the blob is never
-            // deleted here: a Put that reported failure may still have landed.
-            try { await using var undo = db.CreateCommand("DELETE FROM directory.photos WHERE id=@id AND status='pending'"); undo.Parameters.AddWithValue("id", id); await undo.ExecuteNonQueryAsync(CancellationToken.None); } catch (NpgsqlException) { }
-            throw;
-        }
+        // No undo on failure: a Put that threw may still have landed (lost response,
+        // cancellation), and the pending row is the only way Cleanup finds that blob.
+        // shortcut: a failed upload counts against the hourly limit, give failures their own status if that bites.
+        await storage.Put(key, bytes, ct);
     }
     public async Task<int> Cleanup(IPhotoStorage storage, CancellationToken ct)
     {
