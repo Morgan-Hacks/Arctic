@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using MorganHacks.Directory;
 using MorganHacks.Directory.Contracts;
 using MorganHacks.Directory.Data;
+using MorganHacks.Directory.Domain;
 using MorganHacks.Identity.Services;
 namespace MorganHacks.Api.Tests;
 
@@ -74,5 +75,94 @@ public partial class DirectoryEndpointTests
         archive.Parameters.AddWithValue("event", hacker.Event);
         await archive.ExecuteNonQueryAsync();
         Assert.Equal(HttpStatusCode.Conflict, (await Send("POST", "/portal/directory/profile/photo", hacker.Cookie)).StatusCode);
+    }
+}
+
+public partial class DirectoryEndpointTests
+{
+    [Fact]
+    public async Task A_failed_upload_stays_findable_until_cleanup_removes_its_blob()
+    {
+        var hacker = await Hacker();
+        var id = Guid.NewGuid();
+        // The upload lands and then reports failure, as a lost response would.
+        var storage = new FlakyStorage { PutThrowsAfterStoring = true };
+        await Assert.ThrowsAsync<IOException>(() => Store.AddPhoto(id, hacker.Person, hacker.Event, "fixture/ambiguous", [1], storage, default));
+        Assert.True(storage.Exists);
+        Assert.Equal("failed", (await Store.FindPhoto(id, default))!.Status);
+        await using var age = db.DataSource.CreateCommand("UPDATE directory.photos SET created_at=now()-interval '25 hours' WHERE id=@id");
+        age.Parameters.AddWithValue("id", id);
+        await age.ExecuteNonQueryAsync();
+
+        // A cleanup that cannot reach storage keeps the row, so the next one can retry.
+        storage.DeleteThrows = true;
+        await Assert.ThrowsAsync<IOException>(() => Store.Cleanup(storage, default));
+        Assert.NotNull(await Store.FindPhoto(id, default));
+        storage.DeleteThrows = false;
+        await Store.Cleanup(storage, default);
+        Assert.False(storage.Exists);
+        Assert.Null(await Store.FindPhoto(id, default));
+    }
+
+    [Fact]
+    public async Task A_slow_upload_does_not_hold_up_the_same_persons_next_save()
+    {
+        var hacker = await Hacker();
+        var storage = new FlakyStorage { Hold = new(TaskCreationOptions.RunContinuationsAsynchronously) };
+        var slow = Store.AddPhoto(Guid.NewGuid(), hacker.Person, hacker.Event, "fixture/slow", [1], storage, default);
+        try
+        {
+            // Wait until the slow upload is inside storage, so it certainly took the lock first.
+            await storage.Started.Task.WaitAsync(TimeSpan.FromSeconds(30));
+            // Takes the same lock; before, it waited for the upload above to finish.
+            await Store.AddPhoto(Guid.NewGuid(), hacker.Person, hacker.Event, "fixture/fast", [1], new FlakyStorage(), default).WaitAsync(TimeSpan.FromSeconds(30));
+            Assert.False(slow.IsCompleted);
+        }
+        finally { storage.Hold.SetResult(); }
+        await slow;
+    }
+
+    [Fact]
+    public async Task Uploads_storage_refused_do_not_count_toward_the_hourly_limit_but_dropped_ones_do()
+    {
+        var hacker = await Hacker();
+        var down = new FlakyStorage { PutThrowsAfterStoring = true };
+        for (var i = 0; i < 12; i++)
+            await Assert.ThrowsAsync<IOException>(() => Store.AddPhoto(Guid.NewGuid(), hacker.Person, hacker.Event, $"fixture/refused-{i}", [1], down, default));
+
+        // A failed row can never be attached to a profile, and a request the caller
+        // dropped still counts, so cancelling is no way around the limit.
+        using var dropped = new CancellationTokenSource();
+        var cancelling = new FlakyStorage { Cancel = dropped };
+        var droppedId = Guid.NewGuid();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => Store.AddPhoto(droppedId, hacker.Person, hacker.Event, "fixture/dropped", [1], cancelling, dropped.Token));
+        Assert.Equal("pending", (await Store.FindPhoto(droppedId, default))!.Status);
+
+        for (var i = 0; i < 9; i++)
+            await Store.AddPhoto(Guid.NewGuid(), hacker.Person, hacker.Event, $"fixture/good-{i}", [1], new FlakyStorage(), default);
+        await Assert.ThrowsAsync<DirectoryConflict>(() => Store.AddPhoto(Guid.NewGuid(), hacker.Person, hacker.Event, "fixture/eleventh", [1], new FlakyStorage(), default));
+    }
+
+    private sealed class FlakyStorage : IPhotoStorage
+    {
+        public bool Exists, PutThrowsAfterStoring, DeleteThrows;
+        public TaskCompletionSource? Hold;
+        public readonly TaskCompletionSource Started = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public CancellationTokenSource? Cancel;
+        public async Task Put(string key, byte[] bytes, CancellationToken ct)
+        {
+            Started.TrySetResult();
+            if (Hold is not null) await Hold.Task;
+            if (Cancel is not null) { await Cancel.CancelAsync(); ct.ThrowIfCancellationRequested(); }
+            Exists = true;
+            if (PutThrowsAfterStoring) throw new IOException("Upload landed; the response was lost.");
+        }
+        public Task<Stream> Open(string key, CancellationToken ct) => throw new IOException();
+        public Task DeletePending(string key, CancellationToken ct)
+        {
+            if (DeleteThrows) throw new IOException("storage is down");
+            Exists = false;
+            return Task.CompletedTask;
+        }
     }
 }
