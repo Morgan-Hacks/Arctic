@@ -61,6 +61,12 @@ public class EmailAnalyticsTests(ApplicationsDatabase db)
         var json = await response.Content.ReadAsStringAsync();
         Assert.DoesNotContain("@example.test", json);
         Assert.DoesNotContain("https://example.test", json);
+
+        // Taking the permission away shuts the door on the next request, kept answer or not.
+        await using var revoke = db.DataSource.CreateCommand("DELETE FROM identity.grants WHERE person_id=@p AND permission='email.view_stats'");
+        revoke.Parameters.AddWithValue("p", person);
+        await revoke.ExecuteNonQueryAsync();
+        Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync("/admin/analytics/email")).StatusCode);
     }
 
     private async Task<Guid> Template(string key, bool tracking)

@@ -193,6 +193,7 @@ builder.Services.AddSingleton<PostgresApplicantAnalyticsStore>();
 builder.Services.AddSingleton<IApplicantAnalyticsStore>(services =>
     services.GetRequiredService<PostgresApplicantAnalyticsStore>());
 builder.Services.AddSingleton<EmailAnalyticsStore>();
+builder.Services.AddSingleton<EmailAnalyticsCache>();
 
 // What logistics has, where it is, and how much of it is left. A singleton
 // for the same reason the stores above are: it holds nothing but the data
