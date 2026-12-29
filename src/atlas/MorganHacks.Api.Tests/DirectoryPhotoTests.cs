@@ -110,10 +110,15 @@ public partial class DirectoryEndpointTests
         var hacker = await Hacker();
         var storage = new FlakyStorage { Hold = new(TaskCreationOptions.RunContinuationsAsynchronously) };
         var slow = Store.AddPhoto(Guid.NewGuid(), hacker.Person, hacker.Event, "fixture/slow", [1], storage, default);
-        // Takes the same lock; before, it waited for the upload above to finish.
-        await Store.AddPhoto(Guid.NewGuid(), hacker.Person, hacker.Event, "fixture/fast", [1], new FlakyStorage(), default).WaitAsync(TimeSpan.FromSeconds(30));
-        Assert.False(slow.IsCompleted);
-        storage.Hold.SetResult();
+        try
+        {
+            // Wait until the slow upload is inside storage, so it certainly took the lock first.
+            await storage.Started.Task.WaitAsync(TimeSpan.FromSeconds(30));
+            // Takes the same lock; before, it waited for the upload above to finish.
+            await Store.AddPhoto(Guid.NewGuid(), hacker.Person, hacker.Event, "fixture/fast", [1], new FlakyStorage(), default).WaitAsync(TimeSpan.FromSeconds(30));
+            Assert.False(slow.IsCompleted);
+        }
+        finally { storage.Hold.SetResult(); }
         await slow;
     }
 
@@ -142,9 +147,11 @@ public partial class DirectoryEndpointTests
     {
         public bool Exists, PutThrowsAfterStoring, DeleteThrows;
         public TaskCompletionSource? Hold;
+        public readonly TaskCompletionSource Started = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public CancellationTokenSource? Cancel;
         public async Task Put(string key, byte[] bytes, CancellationToken ct)
         {
+            Started.TrySetResult();
             if (Hold is not null) await Hold.Task;
             if (Cancel is not null) { await Cancel.CancelAsync(); ct.ThrowIfCancellationRequested(); }
             Exists = true;
